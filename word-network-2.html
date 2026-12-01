@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builds Map — Teddy</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .net-wrap{border:2px solid #8a5a2b;border-radius:1rem;background:#f4e4bf;overflow:hidden}
+    .net{display:block;width:100%;height:auto;touch-action:none}
+    .edge{stroke:#8a5a2b;stroke-opacity:0.28;transition:stroke-opacity 0.25s ease}
+    .edge.hot{stroke:#a84712;stroke-opacity:0.9}
+    .node{cursor:pointer;outline:none;transition:opacity 0.25s ease}
+    .node.dim{opacity:0.18}
+    .node .shape{stroke:#fff;stroke-width:2}
+    .node.sel .shape{stroke:#1d2a3a;stroke-width:4}
+    .node:focus-visible .shape{stroke:#1d2a3a;stroke-width:4}
+    .node text{font-family:inherit;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f4e4bf;stroke-width:3px;fill:#2b2113}
+    .node.word text{font-size:14px;font-weight:800}
+    .node.essay text{font-size:9px;font-weight:700}
+    .legend{display:flex;flex-wrap:wrap;gap:0.4rem 1rem;margin:0.75rem 0;padding:0;list-style:none;font-weight:700;font-size:0.95rem}
+    .legend i{display:inline-block;width:0.8rem;height:0.8rem;margin-right:0.35rem;border-radius:2px;vertical-align:-0.05rem}
+    .web-panel{margin:1rem 0;padding:1.25rem 1.5rem;border:2px solid #8a5a2b;border-radius:0.75rem;background:#fff}
+    .web-panel h2{margin-top:0}
+    .web-panel ul{padding-left:1.2rem}
+    @media (prefers-reduced-motion:reduce){.node,.edge{transition:none}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <p class="site-title"><a href="index.html">Teddy</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li class="kids-menu">
+          <a href="hosts.html">Meet the kids</a>
+          <ul class="kids-submenu" aria-label="Meet each kid">
+            <li><a href="owen.html">Owen</a></li>
+            <li><a href="valentina.html">Valentina</a></li>
+            <li><a href="rebecca.html">Rebecca</a></li>
+            <li><a href="emily.html">Emily</a></li>
+            <li><a href="ravneet.html">Ravneet</a></li>
+            <li><a href="amelia.html">Amelia</a></li>
+          </ul>
+        </li>
+        <li class="builds-menu">
+          <a href="park-map.html">Builds</a>
+          <ul class="builds-submenu" aria-label="Build pages">
+            <li><a href="build-1.html">Build 1</a></li>
+            <li><a href="build-2.html">Build 2</a></li>
+            <li><a href="build-3.html">Build 3</a></li>
+          </ul>
+        </li>
+        <li><a href="programmer.html">Meet the interior designer</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="eyebrow">Explore</p>
+    <h1>Word web</h1>
+    <div class="page-intro">
+      <p>Round dots are key words, sized by how often our essays use them. Small squares are essays, colored by build. A line joins a word to the essays that use it a lot. Click anything to light up its connections, and drag to rearrange.</p>
+    </div>
+    <div class="net-wrap"><svg class="net" id="net" viewBox="0 0 900 640" role="group" aria-label="Network of key words and essays"></svg></div>
+    <ul class="legend" id="legend" aria-label="Build colors"></ul>
+    <div class="web-panel" aria-live="polite">
+      <h2 id="web-title">Pick a dot</h2>
+      <p id="web-text">Click a word or an essay.</p>
+      <ul id="web-list"></ul>
+    </div>
+    <p><a href="park-map.html">Back to the map</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by our group. Welcome to the playroom.</p>
+  </footer>
+  <script src="script.js" defer></script>
+  <script>
+  (function () {
+    function loadExtras(cb) {
+      if (!window.fetch) { cb([]); return; }
+      var out = [], n = 1;
+      (function next() {
+        fetch(n === 1 ? 'extra-essays.json' : 'extra-essays-' + n + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (arr) {
+          out = out.concat(arr); n++;
+          if (n <= 8) next(); else cb(out);
+        }).catch(function () { cb(out); });
+      })();
+    }
+    var WORDRX = { object: /\bobjects?\b/g, consciousness: /\bconscious(?:ness)?\b/g, pattern: /\bpatterns?\b/g, person: /\bperson(?:hood|al)?s?\b/g, art: /\bart(?:work|ist|ists)?\b/g, agency: /\bagency\b/g, intention: /\bintent(?:ion|ions|ional|ionally)?\b/g, awareness: /\baware(?:ness)?\b/g, experience: /\bexperience[sd]?\b/g, reflexivity: /\breflexiv\w+\b/g, perception: /\bperce\w+\b/g, action: /\bactions?\b/g, demon: /\bdemons?\b/g, mind: /\bmind\b/g, control: /\bcontrol\w*\b/g, reconsolidation: /\breconsolidat\w+\b/g, knotwork: /\bknotwork\b|\bkolam\b/g, trap: /\btrap\w*\b/g, narration: /\bnarrat\w+\b/g, body: /\bbod(?:y|ies)\b/g, attention: /\battention\b/g, memory: /\bmemor(?:y|ies)\b/g, social: /\bsocial\b/g, phenomenal: /\bphenomenal\w*\b/g };
+    var data = {"essays":[["Build 1 \u00b7 Amelia","build-1.html#amelia",1],["Build 1 \u00b7 Emily","build-1.html#emily",1],["Build 1 \u00b7 Owen","build-1.html#owen",1],["Build 1 \u00b7 Ravneet","build-1.html#ravneet",1],["Build 1 \u00b7 Rebecca","build-1.html#rebecca",1],["Build 1 \u00b7 Valentina","build-1.html#valentina",1],["Build 2 \u00b7 Group","build-2.html",2],["Build 3 \u00b7 Emily","build-3.html#emily",3],["Build 3 \u00b7 Owen","build-3.html#owen",3],["Build 3 \u00b7 Ravneet","build-3.html#ravneet",3],["Build 3 \u00b7 Rebecca","build-3.html#rebecca",3],["Build 3 \u00b7 Valentina","build-3.html#valentina",3],["Build 4 \u00b7 Emily","build-4.html#emily",4],["Build 4 \u00b7 Owen","build-4.html#owen",4],["Build 4 \u00b7 Ravneet","build-4.html#ravneet",4],["Build 4 \u00b7 Rebecca","build-4.html#rebecca",4],["Build 4 \u00b7 Valentina","build-4.html#valentina",4],["Build 5 \u00b7 Emily","build-5.html#emily",5],["Build 5 \u00b7 Owen","build-5.html#owen",5],["Build 5 \u00b7 Ravneet","build-5.html#ravneet",5],["Build 5 \u00b7 Rebecca","build-5.html#rebecca",5],["Build 5 \u00b7 Valentina","build-5.html#valentina",5],["Build 6 \u00b7 Group","build-6.html",6]],"words":[["object",[10,0,3,4,18,10,16,3,9,12,19,11,2,16,2,5,7,1,19,20,21,11,15]],["consciousness",[19,7,23,6,15,13,20,3,5,3,3,15,6,4,0,2,15,10,4,2,3,9,9]],["pattern",[13,12,0,15,0,0,2,17,9,15,7,1,14,5,18,23,6,5,7,10,5,3,7]],["person",[8,0,13,17,2,17,3,1,3,12,10,5,4,6,3,4,0,0,4,7,7,1,4]],["art",[1,0,1,2,1,11,2,0,0,1,4,39,0,0,1,1,38,0,0,1,1,10,4]],["agency",[3,0,6,1,11,15,6,1,2,11,2,9,0,3,2,0,10,0,1,3,1,0,4]],["intention",[0,5,0,6,0,5,1,3,0,4,0,14,4,0,0,1,17,1,0,0,1,12,2]],["awareness",[0,2,0,0,0,0,0,9,0,8,0,1,10,0,12,1,0,9,0,9,4,0,4]],["experience",[1,0,1,0,1,1,2,2,7,0,0,1,6,7,0,0,1,2,25,0,3,4,4]],["reflexivity",[0,0,0,0,0,0,0,5,0,8,0,0,13,0,15,0,0,10,0,9,0,0,5]],["perception",[2,0,0,0,4,2,1,8,3,2,0,0,11,0,0,2,1,9,2,0,7,1,3]],["action",[5,2,5,12,2,1,5,1,0,1,4,3,2,1,3,0,0,2,0,1,0,0,0]],["demon",[0,28,0,0,0,0,1,0,0,0,5,0,0,0,2,7,0,0,1,0,2,0,1]],["mind",[3,2,7,1,1,2,0,0,0,0,4,2,0,0,0,9,2,1,0,1,6,2,1]],["control",[3,6,3,2,0,2,4,2,0,0,0,1,4,0,0,0,2,2,0,0,0,2,3]],["reconsolidation",[0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,12,0,0,0,0,9,0,3]],["knotwork",[0,3,0,0,0,0,1,4,2,0,0,0,3,2,4,3,0,1,0,0,1,0,2]],["trap",[0,6,0,0,0,1,0,3,0,0,2,0,2,0,0,4,1,0,0,0,2,1,1]],["narration",[0,0,0,0,0,0,1,0,0,0,0,8,0,0,0,0,6,0,0,0,0,6,2]],["body",[0,0,2,4,0,4,0,0,0,1,1,0,0,1,0,0,0,0,5,1,1,2,0]],["attention",[4,6,0,0,0,0,2,2,0,0,0,0,4,0,0,0,0,2,0,0,0,0,0]],["memory",[0,0,0,1,0,6,4,0,0,0,4,1,0,0,0,0,0,0,0,0,2,0,1]],["social",[1,0,2,4,2,0,3,0,0,1,0,2,0,0,0,0,1,0,0,0,1,0,0]],["phenomenal",[0,0,0,0,0,0,0,0,4,0,0,0,0,2,0,0,0,0,8,0,0,0,2]]]};
+    loadExtras(function (extras) {
+      extras.forEach(function (e) {
+        var text = e.paras.join(' ').toLowerCase();
+        data.essays.push(['Build ' + e.build + ' \u00b7 ' + e.name, 'build-' + e.build + '.html#' + e.id, e.build]);
+        data.words.forEach(function (w) {
+          var re = WORDRX[w[0]];
+          w[1].push(re ? (text.match(new RegExp(re.source, 'g')) || []).length : 0);
+        });
+      });
+      main();
+    });
+    function main() {
+    var NS = 'http://www.w3.org/2000/svg', W = 900, H = 640, MIN = 5;
+    var colors = ['#a84712', '#2b5486', '#326b3d', '#6b4a8a', '#b8860b', '#1f7a7a'];
+    var words = data.words, essays = data.essays;
+    var nodes = [], edges = [];
+    var totals = words.map(function (w) { return w[1].reduce(function (a, b) { return a + b; }, 0); });
+    var tmax = Math.max.apply(null, totals), tmin = Math.min.apply(null, totals);
+    words.forEach(function (w, i) {
+      var a = i / words.length * 2 * Math.PI;
+      nodes.push({ kind: 'word', i: i, label: w[0], r: 11 + 16 * (totals[i] - tmin) / (tmax - tmin), x: W / 2 + 120 * Math.cos(a), y: H / 2 + 110 * Math.sin(a), vx: 0, vy: 0 });
+    });
+    essays.forEach(function (e, j) {
+      var a = j / essays.length * 2 * Math.PI;
+      nodes.push({ kind: 'essay', i: j, label: e[0].replace('Build ', 'B').replace(' · ', ' '), r: 8, x: W / 2 + 330 * Math.cos(a), y: H / 2 + 270 * Math.sin(a), vx: 0, vy: 0 });
+    });
+    words.forEach(function (w, i) {
+      w[1].forEach(function (c, j) { if (c >= MIN) edges.push({ a: i, b: words.length + j, c: c }); });
+    });
+    for (var step = 0; step < 320; step++) {
+      var cool = 1 - step / 340;
+      nodes.forEach(function (n) { n.fx = (W / 2 - n.x) * 0.0025; n.fy = (H / 2 - n.y) * 0.0025; });
+      for (var p = 0; p < nodes.length; p++) for (var q = p + 1; q < nodes.length; q++) {
+        var A = nodes[p], B = nodes[q], dx = A.x - B.x, dy = A.y - B.y, d2 = dx * dx + dy * dy + 0.01, d = Math.sqrt(d2);
+        var f = (A.kind === 'word' && B.kind === 'word' ? 4200 : 2600) / d2;
+        A.fx += f * dx / d; A.fy += f * dy / d; B.fx -= f * dx / d; B.fy -= f * dy / d;
+      }
+      edges.forEach(function (e) {
+        var A = nodes[e.a], B = nodes[e.b], dx = B.x - A.x, dy = B.y - A.y, d = Math.sqrt(dx * dx + dy * dy) + 0.01;
+        var f = 0.012 * (d - (210 - Math.min(e.c, 16) * 4));
+        A.fx += f * dx / d; A.fy += f * dy / d; B.fx -= f * dx / d; B.fy -= f * dy / d;
+      });
+      nodes.forEach(function (n) {
+        n.vx = (n.vx + n.fx) * 0.82; n.vy = (n.vy + n.fy) * 0.82;
+        n.x = Math.max(40, Math.min(W - 40, n.x + n.vx * cool * 4)); n.y = Math.max(30, Math.min(H - 30, n.y + n.vy * cool * 4));
+      });
+    }
+    var svg = document.getElementById('net');
+    function mk(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
+    edges.forEach(function (e) {
+      e.el = mk('line', { 'class': 'edge', 'stroke-width': (1 + Math.min(e.c, 14) / 3).toFixed(1) });
+      svg.appendChild(e.el);
+    });
+    nodes.forEach(function (n, idx) {
+      n.idx = idx;
+      var g = mk('g', { 'class': 'node ' + n.kind, role: 'button', tabindex: '0', 'aria-label': n.label });
+      var s = n.kind === 'word' ? mk('circle', { 'class': 'shape', r: n.r, fill: '#f7cf59' }) : mk('rect', { 'class': 'shape', x: -n.r, y: -n.r, width: n.r * 2, height: n.r * 2, rx: 2, fill: colors[essays[n.i][2] - 1] });
+      var t = mk('text', { y: n.kind === 'word' ? n.r + 15 : n.r + 11 });
+      t.textContent = n.label;
+      g.appendChild(s); g.appendChild(t);
+      svg.appendChild(g);
+      n.el = g;
+    });
+    function place() {
+      nodes.forEach(function (n) { n.el.setAttribute('transform', 'translate(' + n.x.toFixed(1) + ' ' + n.y.toFixed(1) + ')'); });
+      edges.forEach(function (e) {
+        var A = nodes[e.a], B = nodes[e.b];
+        e.el.setAttribute('x1', A.x.toFixed(1)); e.el.setAttribute('y1', A.y.toFixed(1)); e.el.setAttribute('x2', B.x.toFixed(1)); e.el.setAttribute('y2', B.y.toFixed(1));
+      });
+    }
+    place();
+    var legend = document.getElementById('legend');
+    [1, 2, 3, 4, 5, 6].forEach(function (b) {
+      var li = document.createElement('li');
+      var i = document.createElement('i');
+      i.style.background = colors[b - 1];
+      li.appendChild(i);
+      li.appendChild(document.createTextNode('Build ' + b));
+      legend.appendChild(li);
+    });
+    var sel = null;
+    function choose(n) {
+      sel = n;
+      var near = {};
+      near[n.idx] = true;
+      edges.forEach(function (e) {
+        var hot = e.a === n.idx || e.b === n.idx;
+        e.el.setAttribute('class', 'edge' + (hot ? ' hot' : ''));
+        if (hot) { near[e.a] = true; near[e.b] = true; }
+      });
+      nodes.forEach(function (m) { m.el.setAttribute('class', 'node ' + m.kind + (near[m.idx] ? '' : ' dim') + (m === n ? ' sel' : '')); });
+      var ul = document.getElementById('web-list');
+      ul.textContent = '';
+      function row(label, href, count) {
+        var li = document.createElement('li');
+        if (href) { var a = document.createElement('a'); a.href = href; a.textContent = label; li.appendChild(a); } else li.appendChild(document.createTextNode(label));
+        li.appendChild(document.createTextNode(' (' + count + ')'));
+        ul.appendChild(li);
+      }
+      if (n.kind === 'word') {
+        var counts = words[n.i][1], used = [];
+        counts.forEach(function (c, j) { if (c) used.push(j); });
+        used.sort(function (a, b) { return counts[b] - counts[a]; });
+        document.getElementById('web-title').textContent = n.label;
+        document.getElementById('web-text').textContent = 'Used ' + totals[n.i] + ' times across ' + used.length + ' of ' + essays.length + ' essays. Top essays:';
+        used.slice(0, 8).forEach(function (j) { row(essays[j][0], essays[j][1], counts[j]); });
+      } else {
+        var list = [];
+        words.forEach(function (w, i) { if (w[1][n.i]) list.push([w[0], w[1][n.i]]); });
+        list.sort(function (a, b) { return b[1] - a[1]; });
+        document.getElementById('web-title').textContent = essays[n.i][0];
+        var p = document.getElementById('web-text');
+        p.textContent = 'Its most-used key words: ';
+        var a = document.createElement('a');
+        a.href = essays[n.i][1];
+        a.textContent = 'Read this essay';
+        list.slice(0, 8).forEach(function (w) { row(w[0], null, w[1]); });
+        ul.appendChild(Object.assign(document.createElement('li'), {}));
+        ul.lastChild.appendChild(a);
+      }
+    }
+    var drag = null, moved = false;
+    function pt(e) { var r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+    nodes.forEach(function (n) {
+      n.el.addEventListener('pointerdown', function (e) { drag = n; moved = false; try { n.el.setPointerCapture(e.pointerId); } catch (x) {} });
+      n.el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(n); } });
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var q = pt(e);
+      drag.x = Math.max(20, Math.min(W - 20, q[0])); drag.y = Math.max(20, Math.min(H - 20, q[1]));
+      moved = true; place();
+    });
+    function up() { if (drag && !moved) choose(drag); drag = null; }
+    svg.addEventListener('pointerup', up);
+    svg.addEventListener('pointercancel', function () { drag = null; });
+    }
+  })();
+  </script>
+</body>
+</html>

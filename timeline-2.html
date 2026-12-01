@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builds Map — Teddy</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .tl{position:relative;list-style:none;margin:1.5rem 0;padding:0 0 0 3.2rem}
+    .tl::before{content:"";position:absolute;left:1.1rem;top:0;bottom:0;width:6px;border-radius:3px;background:linear-gradient(#a84712 var(--p,0%),#d9c9a5 var(--p,0%))}
+    .tl li{position:relative;margin:0 0 1.5rem}
+    .tl .dot{position:absolute;left:-3.2rem;top:0.6rem;width:2.5rem;height:2.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #8a5a2b;background:#fff8e6;color:#182a35;font-weight:800;transition:background-color 0.3s ease,transform 0.3s ease}
+    .tl li.on .dot{background:#f7cf59;transform:scale(1.15)}
+    .tl-card{padding:1.1rem 1.4rem;border:2px solid #8a5a2b;border-radius:1rem;background:#fff;opacity:0.55;transform:translateX(0.75rem);transition:opacity 0.4s ease,transform 0.4s ease}
+    .tl li.on .tl-card{opacity:1;transform:none}
+    .tl-card h2{margin:0 0 0.3rem;font-size:1.35rem}
+    .tl-card p{margin:0 0 0.6rem}
+    .shift{margin:0 0 1.5rem 0;padding-left:0.2rem;color:var(--muted);font-style:italic;font-weight:600}
+    .tl-nav{position:sticky;top:5rem;z-index:5;display:flex;gap:0.5rem;margin:0 0 1rem}
+    @media (prefers-reduced-motion:reduce){.tl-card,.tl .dot{transition:none;transform:none}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <p class="site-title"><a href="index.html">Teddy</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li class="kids-menu">
+          <a href="hosts.html">Meet the kids</a>
+          <ul class="kids-submenu" aria-label="Meet each kid">
+            <li><a href="owen.html">Owen</a></li>
+            <li><a href="valentina.html">Valentina</a></li>
+            <li><a href="rebecca.html">Rebecca</a></li>
+            <li><a href="emily.html">Emily</a></li>
+            <li><a href="ravneet.html">Ravneet</a></li>
+            <li><a href="amelia.html">Amelia</a></li>
+          </ul>
+        </li>
+        <li class="builds-menu">
+          <a href="park-map.html">Builds</a>
+          <ul class="builds-submenu" aria-label="Build pages">
+            <li><a href="build-1.html">Build 1</a></li>
+            <li><a href="build-2.html">Build 2</a></li>
+            <li><a href="build-3.html">Build 3</a></li>
+          </ul>
+        </li>
+        <li><a href="programmer.html">Meet the interior designer</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="eyebrow">Explore</p>
+    <h1>How our thinking changed</h1>
+    <div class="page-intro">
+      <p>Six builds, one long question. Scroll down the trail and watch the argument grow.</p>
+    </div>
+    <ol class="tl" id="tl">
+      <li data-i="0"><span class="dot">1</span>
+        <article class="tl-card"><h2>Build 1: Do patterns and objects take part in consciousness?</h2><p>Six essays on Gell’s demons, knotwork, and the distributed person, asking whether consciousness stays inside the head.</p><p><a href="build-1.html">Read Build 1</a> · 6 essays</p></article>
+        <p class="shift">From one question to a shared show.</p></li>
+      <li data-i="1"><span class="dot">2</span>
+        <article class="tl-card"><h2>Build 2: Westworld meets Gell</h2><p>One group essay reads the tin can, the hosts, and the maze through Gell’s ideas about objects and agency.</p><p><a href="build-2.html">Read Build 2</a> · 1 group essay</p></article>
+        <p class="shift">Then each of us took one quality of consciousness.</p></li>
+      <li data-i="2"><span class="dot">3</span>
+        <article class="tl-card"><h2>Build 3: One quality at a time</h2><p>Six essays, each taking a quality of consciousness, like narration, phenomenality, or reflexivity, and testing it against Gell.</p><p><a href="build-3.html">Read Build 3</a> · 6 essays</p></article>
+        <p class="shift">Then we turned on our own claims.</p></li>
+      <li data-i="3"><span class="dot">4</span>
+        <article class="tl-card"><h2>Build 4: Objecting to ourselves</h2><p>Six essays where each writer raises an objection to their own Build 3 claim and answers it. We saw that difficulty does not automatically produce self-awareness.</p><p><a href="build-4.html">Read Build 4</a> · 6 essays</p></article>
+        <p class="shift">Then we brought in other writers.</p></li>
+      <li data-i="4"><span class="dot">5</span>
+        <article class="tl-card"><h2>Build 5: Bringing in other writers</h2><p>Six essays that set Gell beside Scarry, and in two essays Milton, to compare how objects carry awareness.</p><p><a href="build-5.html">Read Build 5</a> · 6 essays</p></article>
+        <p class="shift">Finally, we looked back together.</p></li>
+      <li data-i="5"><span class="dot">6</span>
+        <article class="tl-card"><h2>Build 6: Looking back together</h2><p>The group essay concludes that consciousness is not developed within ourselves alone, but through our continuous interactions with the objects and people around us.</p><p><a href="build-6.html">Read Build 6</a> · 1 group essay</p></article>
+        </li>
+    </ol>
+    <p><a href="park-map.html">Back to the map</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by our group. Welcome to the playroom.</p>
+  </footer>
+  <script src="script.js" defer></script>
+  <script>
+  (function () {
+    var tl = document.getElementById('tl');
+    var rows = Array.prototype.slice.call(tl.querySelectorAll('li'));
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function update() {
+      var r = tl.getBoundingClientRect();
+      var mid = window.innerHeight * 0.55;
+      var p = Math.max(0, Math.min(1, (mid - r.top) / r.height));
+      tl.style.setProperty('--p', (p * 100).toFixed(1) + '%');
+      rows.forEach(function (li) {
+        var b = li.getBoundingClientRect();
+        li.classList.toggle('on', reduce || b.top < mid);
+      });
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+  </script>
+</body>
+</html>

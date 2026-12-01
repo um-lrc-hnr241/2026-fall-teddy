@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builds Map — Teddy</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .pm-scroll{overflow-x:auto;padding:1rem 0.5rem 0.5rem;border:2px solid #8a5a2b;border-radius:1rem;background:#f4e4bf}
+    .pm-bars{display:flex;align-items:flex-end;gap:0.35rem;min-width:max-content;padding:0 0.5rem}
+    .pm-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:0.25rem;width:2.6rem;padding:0;border:0;background:none;color:#2b2113;font:inherit;cursor:pointer}
+    .pm-bar i{display:block;width:100%;border-radius:0.4rem 0.4rem 0 0;background:#a84712;transition:background-color 0.2s ease,transform 0.2s ease}
+    .pm-bar b{font-size:0.95rem}
+    .pm-bar:hover i,.pm-bar:focus-visible i{background:#2b5486}
+    .pm-bar[aria-pressed="true"] i{background:#2b5486;transform:scaleX(1.12)}
+    .pm-bar:focus-visible{outline:3px solid #1d2a3a;outline-offset:2px}
+    .pm-axis{margin:0.5rem 0 1rem;color:var(--muted);font-weight:700}
+    .pm-panel{margin:1rem 0;padding:1.25rem 1.5rem;border:2px solid #8a5a2b;border-radius:0.75rem;background:#fff}
+    .pm-panel h2{margin-top:0}
+    .pm-top{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0 0 1rem;padding:0;list-style:none}
+    .pm-top button{padding:0.3rem 0.8rem;border:2px solid #8a5a2b;border-radius:999px;background:#fff8e6;color:#182a35;font:inherit;font-weight:700;cursor:pointer}
+    @media (prefers-reduced-motion:reduce){.pm-bar i{transition:none}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <p class="site-title"><a href="index.html">Teddy</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li class="kids-menu">
+          <a href="hosts.html">Meet the kids</a>
+          <ul class="kids-submenu" aria-label="Meet each kid">
+            <li><a href="owen.html">Owen</a></li>
+            <li><a href="valentina.html">Valentina</a></li>
+            <li><a href="rebecca.html">Rebecca</a></li>
+            <li><a href="emily.html">Emily</a></li>
+            <li><a href="ravneet.html">Ravneet</a></li>
+            <li><a href="amelia.html">Amelia</a></li>
+          </ul>
+        </li>
+        <li class="builds-menu">
+          <a href="park-map.html">Builds</a>
+          <ul class="builds-submenu" aria-label="Build pages">
+            <li><a href="build-1.html">Build 1</a></li>
+            <li><a href="build-2.html">Build 2</a></li>
+            <li><a href="build-3.html">Build 3</a></li>
+          </ul>
+        </li>
+        <li><a href="programmer.html">Meet the interior designer</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="eyebrow">Explore</p>
+    <h1>Gell page map</h1>
+    <div class="page-intro">
+      <p>Every page of Gell’s <em>Art and Agency</em> that our essays cite. Taller bars mean more essays use that page. Click a bar to see which essays, and what happens there.</p>
+    </div>
+    <p class="pm-axis" id="summary"></p>
+    <h2>Most cited</h2>
+    <ul class="pm-top" id="top"></ul>
+    <div class="pm-scroll"><div class="pm-bars" id="bars" role="group" aria-label="Pages of Art and Agency cited in our essays, in page order"></div></div>
+    <p class="pm-axis">Pages run left to right in book order.</p>
+    <div class="pm-panel" aria-live="polite">
+      <h2 id="pm-title">Pick a page</h2>
+      <p id="pm-note">Click any bar to see which essays cite it.</p>
+      <ul id="pm-list"></ul>
+    </div>
+    <p><a href="park-map.html">Back to the map</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by our group. Welcome to the playroom.</p>
+  </footer>
+  <script src="script.js" defer></script>
+  <script>
+  (function () {
+    var data = {"4":[["Build 3 \u00b7 Valentina","build-3.html#valentina",1],["Build 4 \u00b7 Valentina","build-4.html#valentina",1]],"17":[["Build 3 \u00b7 Valentina","build-3.html#valentina",1],["Build 4 \u00b7 Valentina","build-4.html#valentina",1]],"74":[["Build 1 \u00b7 Amelia","build-1.html#amelia",1],["Build 1 \u00b7 Ravneet","build-1.html#ravneet",1],["Build 1 \u00b7 Rebecca","build-1.html#rebecca",2],["Build 3 \u00b7 Ravneet","build-3.html#ravneet",1],["Build 3 \u00b7 Valentina","build-3.html#valentina",1],["Build 4 \u00b7 Owen","build-4.html#owen",3],["Build 4 \u00b7 Ravneet","build-4.html#ravneet",1],["Build 5 \u00b7 Owen","build-5.html#owen",1]],"76":[["Build 1 \u00b7 Valentina","build-1.html#valentina",1]],"78":[["Build 3 \u00b7 Owen","build-3.html#owen",1],["Build 4 \u00b7 Owen","build-4.html#owen",3],["Build 4 \u00b7 Valentina","build-4.html#valentina",1],["Build 5 \u00b7 Owen","build-5.html#owen",1],["Build 5 \u00b7 Rebecca","build-5.html#rebecca",1]],"79":[["Build 3 \u00b7 Owen","build-3.html#owen",1],["Build 4 \u00b7 Valentina","build-4.html#valentina",2]],"80":[["Build 1 \u00b7 Amelia","build-1.html#amelia",1],["Build 3 \u00b7 Rebecca","build-3.html#rebecca",1],["Build 4 \u00b7 Owen","build-4.html#owen",1],["Build 4 \u00b7 Rebecca","build-4.html#rebecca",3],["Build 4 \u00b7 Valentina","build-4.html#valentina",1],["Build 5 \u00b7 Rebecca","build-5.html#rebecca",3],["Build 5 \u00b7 Valentina","build-5.html#valentina",4]],"81":[["Build 3 \u00b7 Owen","build-3.html#owen",1],["Build 3 \u00b7 Rebecca","build-3.html#rebecca",1],["Build 4 \u00b7 Owen","build-4.html#owen",2],["Build 4 \u00b7 Rebecca","build-4.html#rebecca",1],["Build 5 \u00b7 Owen","build-5.html#owen",2]],"83":[["Build 5 \u00b7 Ravneet","build-5.html#ravneet",1],["Build 5 \u00b7 Rebecca","build-5.html#rebecca",1]],"84":[["Build 1 \u00b7 Emily","build-1.html#emily",1],["Build 4 \u00b7 Rebecca","build-4.html#rebecca",2],["Build 5 \u00b7 Owen","build-5.html#owen",1],["Build 5 \u00b7 Rebecca","build-5.html#rebecca",1]],"85":[["Build 3 \u00b7 Emily","build-3.html#emily",2],["Build 3 \u00b7 Owen","build-3.html#owen",1],["Build 4 \u00b7 Emily","build-4.html#emily",2],["Build 4 \u00b7 Ravneet","build-4.html#ravneet",2],["Build 4 \u00b7 Rebecca","build-4.html#rebecca",1],["Build 5 \u00b7 Emily","build-5.html#emily",1]],"86":[["Build 3 \u00b7 Owen","build-3.html#owen",1],["Build 4 \u00b7 Rebecca","build-4.html#rebecca",1]],"88":[["Build 3 \u00b7 Rebecca","build-3.html#rebecca",1]],"90":[["Build 4 \u00b7 Rebecca","build-4.html#rebecca",2],["Build 5 \u00b7 Rebecca","build-5.html#rebecca",1]],"93":[["Build 3 \u00b7 Emily","build-3.html#emily",1],["Build 3 \u00b7 Ravneet","build-3.html#ravneet",1],["Build 4 \u00b7 Emily","build-4.html#emily",1]],"94":[["Build 1 \u00b7 Ravneet","build-1.html#ravneet",2],["Build 3 \u00b7 Ravneet","build-3.html#ravneet",1],["Build 4 \u00b7 Ravneet","build-4.html#ravneet",1],["Build 5 \u00b7 Ravneet","build-5.html#ravneet",1]],"104":[["Build 1 \u00b7 Valentina","build-1.html#valentina",2],["Build 2 \u00b7 Group","build-2.html",1]],"124":[["Build 1 \u00b7 Ravneet","build-1.html#ravneet",1],["Build 3 \u00b7 Rebecca","build-3.html#rebecca",1]],"221":[["Build 1 \u00b7 Valentina","build-1.html#valentina",1]],"222":[["Build 1 \u00b7 Owen","build-1.html#owen",6],["Build 1 \u00b7 Ravneet","build-1.html#ravneet",1],["Build 3 \u00b7 Owen","build-3.html#owen",3],["Build 4 \u00b7 Owen","build-4.html#owen",1]],"223":[["Build 1 \u00b7 Valentina","build-1.html#valentina",1]]};
+    function loadExtras(cb) {
+      if (!window.fetch) { cb([]); return; }
+      var out = [], n = 1;
+      (function next() {
+        fetch(n === 1 ? 'extra-essays.json' : 'extra-essays-' + n + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (arr) {
+          out = out.concat(arr); n++;
+          if (n <= 8) next(); else cb(out);
+        }).catch(function () { cb(out); });
+      })();
+    }
+    function citedPages(t) {
+      var out = [], m, re = /\(([^()]*\d[^()]*)\)/g;
+      t = t.replace(/\u2013/g, '-');
+      while ((m = re.exec(t))) {
+        var g = m[1];
+        if (/^\s*[IVX]+\s*,/.test(g)) continue;
+        if (/[A-Za-z]{3,}/.test(g.replace(/(?:Gell|Scarry|Milton|and|pp?\.?|pages?)/g, ''))) continue;
+        var rest = g.replace(/(\d+)\s*-\s*(\d+)/g, function (x, a, b) { out.push(+a, +b); return ' '; });
+        (rest.match(/\d+/g) || []).forEach(function (x) { out.push(+x); });
+      }
+      var tp = /\bpages?\s+(\d+)(?:\s*(?:-|and|to)\s*(\d+))?/g;
+      while ((m = tp.exec(t))) { out.push(+m[1]); if (m[2]) out.push(+m[2]); }
+      return out.filter(function (p) { return p >= 1 && p <= 250; });
+    }
+    loadExtras(function (extras) {
+      extras.forEach(function (e) {
+        var cnt = {};
+        citedPages(e.paras.join(' ')).forEach(function (p) { cnt[p] = (cnt[p] || 0) + 1; });
+        Object.keys(cnt).forEach(function (p) {
+          (data[p] = data[p] || []).push(['Build ' + e.build + ' \u00b7 ' + e.name, 'build-' + e.build + '.html#' + e.id, cnt[p]]);
+        });
+      });
+      main();
+    });
+    function main() {
+    var notes = {
+      4: 'Aesthetic judgments are interior mental acts, while art objects are made and circulated in the outside world.',
+      17: 'Art objects are only secondary agents, acting together with people.',
+      76: 'Objects can carry an extension of human agency through memories and emotional reactions.',
+      74: 'Decoration attaches people to things: the child and the spaceship sheets, and the lime-container as a kind of prosthesis.',
+      78: 'Why patterns seem to move: we project agency into them as the eye travels across them.',
+      79: 'Decorative patterns tend toward the complex and ambiguous, so viewers respond differently.',
+      80: 'The inexhaustible carpet: a pattern that frustrates in a pleasurable way and keeps you hooked.',
+      81: 'Unfinished business: the exchange between person and object never fully closes.',
+      83: 'Apotropaic patterns work as protection, even as potential weapons.',
+      84: 'The spirit and the Celtic knotwork: a paralysis of the will.',
+      85: 'The kolam: one line that is really four loops, renewed each day.',
+      86: 'What the pattern neutralizes: the impetus of the demon’s malevolence.',
+      88: 'The maze: knowing how it is built does not hand you the route through it.',
+      90: 'The kolam tattoo as both a map and a puzzle.',
+      93: 'The maze on the road to the land of the dead.',
+      94: 'Malakulan patterns seen as performances, like dances.',
+      104: 'A person spread across relationships, memories, and objects.',
+      124: 'It is hard to tell what people do as persons from what they do as things.',
+      221: 'Artwork can carry something of a person into places and times they cannot go.',
+      223: 'Artwork can carry something of a person into places and times they cannot go.',
+      222: 'Inner versus outer is only relative: a person is a spread of events and memories.'
+    };
+    var pages = Object.keys(data).map(Number).sort(function (a, b) { return a - b; });
+    var max = Math.max.apply(null, pages.map(function (p) { return data[p].length; }));
+    var bars = document.getElementById('bars');
+    var buttons = {};
+    var total = 0;
+    pages.forEach(function (p) { total += data[p].length; });
+    document.getElementById('summary').textContent = pages.length + ' different pages, cited ' + total + ' times across our essays.';
+    function select(p) {
+      Object.keys(buttons).forEach(function (k) { buttons[k].setAttribute('aria-pressed', Number(k) === p ? 'true' : 'false'); });
+      var list = data[p];
+      document.getElementById('pm-title').textContent = 'Page ' + p + ' · cited in ' + list.length + (list.length === 1 ? ' essay' : ' essays');
+      document.getElementById('pm-note').textContent = notes[p] || 'Cited in our essays.';
+      var ul = document.getElementById('pm-list');
+      ul.textContent = '';
+      list.forEach(function (it) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = it[1];
+        a.textContent = it[0];
+        li.appendChild(a);
+        if (it[2] > 1) li.appendChild(document.createTextNode(' (' + it[2] + ' times)'));
+        ul.appendChild(li);
+      });
+    }
+    pages.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pm-bar';
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', 'Page ' + p + ', cited in ' + data[p].length + ' essays');
+      var bar = document.createElement('i');
+      bar.style.height = (18 + 150 * data[p].length / max) + 'px';
+      var lab = document.createElement('b');
+      lab.textContent = p;
+      b.appendChild(bar);
+      b.appendChild(lab);
+      b.addEventListener('click', function () { select(p); });
+      bars.appendChild(b);
+      buttons[p] = b;
+    });
+    var top = document.getElementById('top');
+    pages.slice().sort(function (a, b) { return data[b].length - data[a].length || a - b; }).slice(0, 5).forEach(function (p) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'Page ' + p + ' (' + data[p].length + ')';
+      b.addEventListener('click', function () { select(p); buttons[p].scrollIntoView({ block: 'nearest', inline: 'center' }); });
+      li.appendChild(b);
+      top.appendChild(li);
+    });
+    }
+  })();
+  </script>
+</body>
+</html>
