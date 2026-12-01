@@ -920,3 +920,97 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     io.observe(stats);
   } else { run(); }
 })();
+(function () {
+  /* Explore menu: timeline, Gell page map, word web */
+  document.querySelectorAll('nav[aria-label="Main"] > ul').forEach(function (ul) {
+    if (ul.querySelector('.explore-menu')) return;
+    var li = document.createElement('li');
+    li.className = 'builds-menu explore-menu';
+    var top = document.createElement('a');
+    top.href = 'timeline.html';
+    top.textContent = 'Explore';
+    if (/timeline|gell-map|word-network/.test(location.pathname)) top.setAttribute('aria-current', 'page');
+    li.appendChild(top);
+    var sub = document.createElement('ul');
+    sub.className = 'builds-submenu';
+    sub.setAttribute('aria-label', 'Explore the essays');
+    [['How our thinking changed', 'timeline.html'], ['Gell page map', 'gell-map.html'], ['Word web', 'word-network.html']].forEach(function (p) {
+      var item = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = p[1];
+      a.textContent = p[0];
+      item.appendChild(a);
+      sub.appendChild(item);
+    });
+    li.appendChild(sub);
+    ul.insertBefore(li, ul.lastElementChild);
+  });
+
+  /* The word web now lives at its new address */
+  Array.prototype.forEach.call(document.querySelectorAll('a[href="word-web.html"]'), function (a) { a.setAttribute('href', 'word-network.html'); });
+
+  /* Day and night in the park */
+  var root = document.documentElement;
+  var css = document.createElement('style');
+  css.textContent =
+    'html[data-theme="night"]{color-scheme:dark;--text:#efe6d2;--muted:#b4c0cc;--background:#0e1a2a;--accent:#8cc6f0;--border:#27425a;--blue:#183049;--green:#1f3a2a}' +
+    'html[data-theme="night"] body{background-image:radial-gradient(circle at 8% 12%,rgba(245,160,107,0.1),transparent 13rem),radial-gradient(circle at 92% 78%,rgba(120,140,220,0.12),transparent 14rem)}' +
+    'html[data-theme="night"] .site-header{background:linear-gradient(110deg,#14263b,#1d2a3a 58%,#16302a)}' +
+    'html[data-theme="night"] .site-footer{background:linear-gradient(110deg,#16302a,#1d2a3a 52%,#14263b)}' +
+    'html[data-theme="night"] .kids-submenu,html[data-theme="night"] .documents-submenu{background:#1b2a3d;box-shadow:0 0.35rem 0 #a84712}' +
+    'html[data-theme="night"] .kids-submenu a:focus-visible,html[data-theme="night"] .documents-submenu a:focus-visible{background:#183049}' +
+    'html[data-theme="night"] main::before{background-color:rgba(24,48,73,0.5)}' +
+    'html[data-theme="night"] .card{background:#16263a}' +
+    'html[data-theme="night"] .card-blue{background:#152a40}html[data-theme="night"] .card-yellow{background:#2b2a17}' +
+    'html[data-theme="night"] .card-orange{background:#32201a}html[data-theme="night"] .card-green{background:#17301f}' +
+    'html[data-theme="night"] .note,html[data-theme="night"] .ponder,html[data-theme="night"] .game-side,html[data-theme="night"] .play-hero{background:#1f2a35}' +
+    'html[data-theme="night"] .hero{background:#14263b}' +
+    'html[data-theme="night"] .playroom-hero{background-image:none;background-color:#14263b}' +
+    'html[data-theme="night"] .object-drawer{background:rgba(24,48,73,0.55)}' +
+    'html[data-theme="night"] .button{background:#2b5486;color:#fff}html[data-theme="night"] .button:hover{background:#3a6aa5}' +
+    'html[data-theme="night"] .essay,html[data-theme="night"] .trap,html[data-theme="night"] .maze-box,html[data-theme="night"] .map-panel,html[data-theme="night"] .stat,html[data-theme="night"] .gell-box,html[data-theme="night"] .web-panel,html[data-theme="night"] .pm-panel,html[data-theme="night"] .tl-card{background:#16263a;color:#efe6d2;border-color:#3a5a78}' +
+    'html[data-theme="night"] .essay{border-top-color:#947000}' +
+    'html[data-theme="night"] .scene{background:#1f2a35;color:#efe6d2}html[data-theme="night"] .scene[aria-expanded="true"]{background:#16263a}' +
+    'html[data-theme="night"] .tab{background:#16263a;color:#efe6d2}html[data-theme="night"] .tab[aria-selected="true"]{background:#f7cf59;color:#182a35}' +
+    'html[data-theme="night"] .tl .dot{background:#1f2a35;color:#efe6d2}html[data-theme="night"] .tl li.on .dot{background:#f7cf59;color:#182a35}' +
+    'html[data-theme="night"] .tl::before{background:linear-gradient(#f5a06b var(--p,0%),#3a5a78 var(--p,0%))}' +
+    'html[data-theme="night"] .read-time,html[data-theme="night"] .poke,html[data-theme="night"] .shift{color:#b4c0cc}' +
+    'html[data-theme="night"] .stat b{color:#8cc6f0}' +
+    'html[data-theme="night"] .hero-rotator strong,html[data-theme="night"] .tagline strong{color:#f5a06b}' +
+    'html[data-theme="night"] .pm-top button{background:#1f2a35;color:#efe6d2}' +
+    'html.theme-fading *{transition:background-color 0.5s ease,color 0.5s ease,border-color 0.5s ease !important}' +
+    '.theme-toggle{position:fixed;left:1rem;bottom:1rem;z-index:40;padding:0.5rem 0.9rem;border:2px solid #8a5a2b;border-radius:999px;background:#fff8e6;color:#182a35;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0.25rem 0 #a84712}' +
+    'html[data-theme="night"] .theme-toggle{background:#1b2a3d;color:#f7cf59;border-color:#8cc6f0;box-shadow:0 0.25rem 0 #2b5486}' +
+    '.theme-toast{position:fixed;left:50%;bottom:4.5rem;z-index:41;transform:translateX(-50%);padding:0.5rem 1rem;border-radius:999px;background:#182a35;color:#fff;font-weight:700;opacity:0;pointer-events:none;transition:opacity 0.4s ease}' +
+    '.theme-toast.show{opacity:1}';
+  document.head.appendChild(css);
+  var saved = null;
+  try { saved = localStorage.getItem('park-theme'); } catch (e) {}
+  var night = saved === 'night';
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'theme-toggle';
+  var toast = document.createElement('div');
+  toast.className = 'theme-toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(btn);
+  document.body.appendChild(toast);
+  function paint(say) {
+    if (night) root.setAttribute('data-theme', 'night'); else root.removeAttribute('data-theme');
+    btn.textContent = night ? '\u2600\ufe0f Back to day' : '\ud83c\udf19 Night in the park';
+    btn.setAttribute('aria-pressed', night ? 'true' : 'false');
+    if (say) {
+      toast.textContent = night ? 'The park lights come on.' : 'The sun is up.';
+      toast.classList.add('show');
+      setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    }
+  }
+  btn.addEventListener('click', function () {
+    night = !night;
+    try { localStorage.setItem('park-theme', night ? 'night' : 'day'); } catch (e) {}
+    root.classList.add('theme-fading');
+    paint(true);
+    setTimeout(function () { root.classList.remove('theme-fading'); }, 700);
+  });
+  paint(false);
+})();
