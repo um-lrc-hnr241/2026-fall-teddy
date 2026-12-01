@@ -1175,3 +1175,11 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     show(location.hash.slice(1));
   }).catch(function () {});
 })();
+(function () {
+  /* The Explore pages now include every essay, at new addresses */
+  var moved = { 'timeline.html': 'timeline-2.html', 'gell-map.html': 'gell-map-2.html', 'word-network.html': 'word-network-2.html', 'word-web.html': 'word-network-2.html' };
+  Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
+    var h = a.getAttribute('href');
+    if (moved[h]) a.setAttribute('href', moved[h]);
+  });
+})();
