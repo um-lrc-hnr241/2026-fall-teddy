@@ -1014,3 +1014,164 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
   });
   paint(false);
 })();
+(function () {
+  /* Amelia: menu entries for Builds 3, 4, and 5 */
+  [3, 4, 5].forEach(function (n) {
+    document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
+      var first = li.querySelector('a');
+      if (!first || first.textContent.trim() !== 'Build ' + n) return;
+      var sub = li.querySelector('.documents-submenu');
+      if (!sub || sub.querySelector('a[href="build-' + n + '.html#amelia"]')) return;
+      var item = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = 'build-' + n + '.html#amelia';
+      a.textContent = 'Build ' + n + ' - Amelia';
+      item.appendChild(a);
+      var after = null;
+      Array.prototype.forEach.call(sub.children, function (c) { if (/Rebecca/.test(c.textContent)) after = c; });
+      sub.insertBefore(item, after ? after.nextSibling : sub.firstChild);
+    });
+  });
+
+  /* Map: essay counts in the descriptions */
+  var pt = document.getElementById('panel-text');
+  if (pt && 'MutationObserver' in window) {
+    new MutationObserver(function () {
+      var t = pt.textContent;
+      var n = t.replace(/^(Four|Five) essays that each raise an objection/, 'Six essays that each raise an objection')
+        .replace(/^Five essays that each take one quality/, 'Six essays that each take one quality')
+        .replace('Five essays that set Gell beside another writer, Elaine Scarry in most and Milton in one', 'Six essays that set Gell beside another writer, Elaine Scarry in most and Milton in two');
+      if (n !== t) pt.textContent = n;
+    }).observe(pt, { childList: true, characterData: true, subtree: true });
+  }
+
+  /* Home page numbers: essays, builds, kids, games */
+  var vals = [26, 6, 6, 4];
+  var stats = document.querySelector('.stats');
+  if (stats) {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fresh = [];
+    Array.prototype.forEach.call(stats.querySelectorAll('.stat b'), function (old) {
+      var nb = document.createElement('b');
+      nb.textContent = '0';
+      old.parentNode.replaceChild(nb, old);
+      fresh.push(nb);
+    });
+    var run = function () {
+      fresh.forEach(function (el, i) {
+        if (reduce) { el.textContent = vals[i]; return; }
+        var start = Date.now();
+        (function tick() {
+          var t = Math.min(1, (Date.now() - start) / 1000);
+          el.textContent = Math.round(vals[i] * t);
+          if (t < 1) requestAnimationFrame(tick);
+        })();
+      });
+    };
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) { run(); io.disconnect(); }
+      }, { threshold: 0.4 });
+      io.observe(stats);
+    } else { run(); }
+  }
+
+  /* Extra essays: tabs added from extra-essays.json on the Build 3, 4, and 5 pages */
+  var m = /build-(\d)\.html/.exec(location.pathname);
+  var box = document.querySelector('[data-tabs]');
+  if (!m || !box || !window.fetch) return;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  fetch('extra-essays.json').then(function (r) { return r.json(); }).then(function (all) {
+    var mine = all.filter(function (e) { return String(e.build) === m[1] && !document.getElementById(e.id); });
+    var list = box.querySelector('.tablist');
+    if (!mine.length || !list) return;
+    mine.forEach(function (e) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tab';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('data-for', e.id);
+      btn.setAttribute('aria-selected', 'false');
+      btn.textContent = e.name;
+      var prevTab = list.querySelector('[data-for="' + e.after + '"]');
+      list.insertBefore(btn, prevTab ? prevTab.nextSibling : list.firstChild);
+      var panel = document.createElement('section');
+      panel.className = 'tab-panel';
+      panel.id = e.id;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-label', 'Build ' + e.build + ' by ' + e.name);
+      var h2 = document.createElement('h2');
+      h2.textContent = e.name;
+      panel.appendChild(h2);
+      var words = 0;
+      e.paras.slice(4).forEach(function (p) { words += p.split(/\s+/).length; });
+      var rt = document.createElement('p');
+      rt.className = 'read-time';
+      rt.textContent = '\u2248 ' + Math.max(1, Math.round(words / 200)) + ' min read';
+      panel.appendChild(rt);
+      var art = document.createElement('article');
+      art.className = 'essay';
+      e.paras.forEach(function (p) {
+        var el = document.createElement('p');
+        p.split(/(Art and Agency|Paradise Lost)/).forEach(function (part) {
+          if (part === 'Art and Agency' || part === 'Paradise Lost') {
+            var em = document.createElement('em');
+            em.textContent = part;
+            el.appendChild(em);
+          } else if (part) { el.appendChild(document.createTextNode(part)); }
+        });
+        art.appendChild(el);
+      });
+      panel.appendChild(art);
+      var prevPanel = document.getElementById(e.after);
+      box.insertBefore(panel, prevPanel ? prevPanel.nextSibling : box.querySelector('.tab-panel'));
+    });
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('.tab')).map(function (t) {
+      var c = t.cloneNode(true);
+      t.parentNode.replaceChild(c, t);
+      return c;
+    });
+    var panels = Array.prototype.slice.call(box.querySelectorAll('.tab-panel'));
+    Array.prototype.forEach.call(box.querySelectorAll('.essay-steps'), function (r) { r.parentNode.removeChild(r); });
+    var show = function (id, focus) {
+      if (!panels.some(function (p) { return p.id === id; })) id = panels[0].id;
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-for') === id;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      panels.forEach(function (p) { p.hidden = p.id !== id; });
+    };
+    var go = function (id, focus) { show(id, focus); history.replaceState(null, '', '#' + id); };
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { go(t.getAttribute('data-for')); });
+      t.addEventListener('keydown', function (ev) {
+        var j = ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : -1;
+        if (j < 0) return;
+        ev.preventDefault();
+        go(tabs[(j + tabs.length) % tabs.length].getAttribute('data-for'), true);
+      });
+    });
+    panels.forEach(function (p, i) {
+      var row = document.createElement('div');
+      row.className = 'essay-steps';
+      var step = function (label, j) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'button';
+        b.textContent = label;
+        b.addEventListener('click', function () {
+          go(panels[j].id);
+          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+        return b;
+      };
+      row.appendChild(i > 0 ? step('\u2190 ' + tabs[i - 1].textContent, i - 1) : document.createElement('span'));
+      if (i < panels.length - 1) row.appendChild(step(tabs[i + 1].textContent + ' \u2192', i + 1));
+      p.appendChild(row);
+    });
+    window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+    show(location.hash.slice(1));
+  }).catch(function () {});
+})();
