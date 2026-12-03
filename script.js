@@ -1461,3 +1461,4 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
   }
   setTimeout(fix, 2200); setTimeout(fix, 3500); setTimeout(fix, 6000);
 })();
+(function(){var s=document.createElement('script');s.src='amelia-embed.js';document.head.appendChild(s);})();
