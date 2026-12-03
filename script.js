@@ -1440,3 +1440,13 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     '@media (max-width:40rem){.wow-btn{right:.6rem;bottom:.6rem}}';
   document.head.appendChild(s);
 })();
+/* Host database link in the Explore menu */
+(function () {
+  function add() {
+    var ex = document.querySelector('.explore-menu ul');
+    if (!ex || ex.querySelector('a[href="host-database.html"]')) return;
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = 'host-database.html'; a.textContent = 'Host database'; li.appendChild(a); ex.appendChild(li);
+  }
+  add(); setTimeout(add, 400); setTimeout(add, 1500);
+})();
