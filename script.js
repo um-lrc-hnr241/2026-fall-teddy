@@ -1183,3 +1183,63 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     if (moved[h]) a.setAttribute('href', moved[h]);
   });
 })();
+(function () {
+  /* Same-size photos, faster loading, and no jump to Google Drive */
+  var THUMBS = { 'Emily_Baby_Photo': 'kid-emily.jpg', 'valentina_--__baby_photo': 'kid-valentina.jpg', 'Ravneet_Pic': 'kid-ravneet.jpg', 'Owen_baby_photo': 'kid-owen.jpg', 'Becca_Baby_Photo': 'kid-rebecca.jpg' };
+  var st = document.createElement('style');
+  st.textContent = 'main .card img:not(.gell-portrait){display:block;width:100%;max-width:18rem;aspect-ratio:1/1;object-fit:cover;object-position:center 25%;border-radius:0.75rem;margin:0 auto 1rem}' +
+    'main .card .photo-placeholder{aspect-ratio:1/1;min-height:0;max-width:18rem;margin:0 auto 1rem}';
+  document.head.appendChild(st);
+  Array.prototype.forEach.call(document.querySelectorAll('main .card a[href*="drive.google.com"] > img'), function (img) {
+    var a = img.parentNode;
+    a.parentNode.replaceChild(img, a);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('img'), function (img) {
+    var src = img.getAttribute('src') || '';
+    Object.keys(THUMBS).forEach(function (k) {
+      if (src.indexOf(k) > -1) {
+        img.onerror = function () { img.onerror = null; img.src = src; };
+        img.src = THUMBS[k];
+      }
+    });
+  });
+
+  /* Passport: remember which pages and games you have visited */
+  var visits = [];
+  try { visits = JSON.parse(localStorage.getItem('passport-visits') || '[]'); } catch (e) { visits = []; }
+  function stamp(t) {
+    if (visits.indexOf(t) > -1) return;
+    visits.push(t);
+    try { localStorage.setItem('passport-visits', JSON.stringify(visits)); } catch (e) {}
+  }
+  var path = location.pathname, bm = /build-(\d)/.exec(path);
+  if (bm) stamp('build-' + bm[1]);
+  if (/word-web|word-network/.test(path)) stamp('word');
+  if (/gell-map/.test(path)) stamp('gell-map');
+  if (/timeline/.test(path)) stamp('timeline');
+  if (/journeys/.test(path)) stamp('journeys');
+  if (/compare/.test(path)) stamp('compare');
+  if (document.documentElement.getAttribute('data-theme') === 'night') stamp('night');
+  if ('MutationObserver' in window) {
+    new MutationObserver(function () {
+      if (document.documentElement.getAttribute('data-theme') === 'night') stamp('night');
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    var game = document.getElementById('guess-game');
+    if (game) new MutationObserver(function () {
+      if (/You got \d+ out of/.test(game.textContent)) stamp('guess-done');
+    }).observe(game, { childList: true, subtree: true, characterData: true });
+  }
+
+  /* Explore menu: journeys, compare, passport */
+  Array.prototype.forEach.call(document.querySelectorAll('.explore-menu .builds-submenu'), function (sub) {
+    [['Student journeys', 'journeys.html'], ['Compare essays', 'compare.html'], ['Passport', 'passport.html']].forEach(function (p) {
+      if (sub.querySelector('a[href="' + p[1] + '"]')) return;
+      var item = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = p[1];
+      a.textContent = p[0];
+      item.appendChild(a);
+      sub.appendChild(item);
+    });
+  });
+})();
