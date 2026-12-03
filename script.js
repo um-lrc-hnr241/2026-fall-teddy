@@ -1450,3 +1450,14 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
   }
   add(); setTimeout(add, 400); setTimeout(add, 1500);
 })();
+/* Amelia photo fix */
+(function () {
+  var FILE = 'Amelia%20baby%20photo%20(1).png';
+  function fix() {
+    var imgs = document.querySelectorAll('img[alt="Baby photo of Amelia"]');
+    for (var i = 0; i < imgs.length; i++) {
+      if (imgs[i].getAttribute('src') !== FILE) imgs[i].setAttribute('src', FILE);
+    }
+  }
+  setTimeout(fix, 2200); setTimeout(fix, 3500); setTimeout(fix, 6000);
+})();
