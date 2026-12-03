@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builds Map — Teddy</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .pick{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0 0 1.25rem}
+    .pick button{padding:0.45rem 1rem;border:2px solid #8a5a2b;border-radius:999px;background:#fff;color:#182a35;font:inherit;font-weight:700;cursor:pointer}
+    .pick button[aria-pressed="true"]{background:#f7cf59;box-shadow:0 0.2rem 0 #a84712}
+    .pick button:focus-visible,.bk-dots button:focus-visible,.book:focus-visible{outline:3px solid #1d2a3a;outline-offset:3px}
+    .book-wrap{perspective:1800px;max-width:32rem;margin:0 0 1rem}
+    .book{position:relative;height:30rem;border-radius:0.5rem 1rem 1rem 0.5rem;background:#6b3f16;padding:0.5rem 0.5rem 0.5rem 1.6rem;box-shadow:0 0.6rem 0 rgba(24,42,53,0.25)}
+    .book::before{content:"";position:absolute;left:0.7rem;top:0.5rem;bottom:0.5rem;width:0.35rem;border-radius:2px;background:rgba(0,0,0,0.35)}
+    .bk-page{position:absolute;top:0.5rem;right:0.5rem;bottom:0.5rem;left:1.6rem;display:flex;flex-direction:column;gap:0.6rem;padding:1.5rem 1.5rem 3rem;border-radius:0.2rem 0.8rem 0.8rem 0.2rem;background:linear-gradient(90deg,#e9d9b3,#fff8e6 8%);color:#2b2113;overflow:auto;transform-origin:left center;transition:transform 0.8s ease,opacity 0.8s ease;backface-visibility:hidden}
+    .bk-page.turned{transform:rotateY(-105deg);opacity:0;pointer-events:none}
+    .bk-page h2{margin:0;font-size:1.5rem}
+    .bk-page p{margin:0}
+    .bk-chip{align-self:flex-start;padding:0.15rem 0.7rem;border-radius:999px;background:#a84712;color:#fff;font-weight:800;font-size:0.9rem}
+    .bk-photo{width:min(14rem,70%);aspect-ratio:1/1;object-fit:cover;border-radius:0.75rem;border:4px solid #fff;box-shadow:0 0.3rem 0 rgba(0,0,0,0.2);margin:0 auto}
+    .bk-initial{display:flex;align-items:center;justify-content:center;width:min(14rem,70%);aspect-ratio:1/1;border-radius:0.75rem;background:#9cc3e6;font-size:5rem;font-weight:800;margin:0 auto}
+    .bk-text{font-size:1.15rem;line-height:1.6}
+    .bk-num{position:absolute;right:1rem;bottom:0.8rem;font-weight:700;color:#7a6a4f}
+    .bk-cover{text-align:center;align-items:center;justify-content:center;background:linear-gradient(135deg,#f7cf59,#f5a06b)}
+    .bk-cover h2{font-size:1.9rem}
+    .bk-dots{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 1rem}
+    .bk-dots button{width:0.9rem;height:0.9rem;padding:0;border:2px solid #8a5a2b;border-radius:50%;background:#fff;cursor:pointer}
+    .bk-dots button[aria-current="true"]{background:#a84712}
+    .bk-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;margin:0 0 1rem;font-weight:700}
+    @media (prefers-reduced-motion:reduce){.bk-page{transition:none}}
+    html[data-theme="night"] .pick button,html[data-theme="night"] .bk-dots button{background:#16263a;color:#efe6d2}
+    html[data-theme="night"] .pick button[aria-pressed="true"]{background:#f7cf59;color:#182a35}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <p class="site-title"><a href="index.html">Teddy</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li class="kids-menu">
+          <a href="hosts.html">Meet the kids</a>
+          <ul class="kids-submenu" aria-label="Meet each kid">
+            <li><a href="owen.html">Owen</a></li>
+            <li><a href="valentina.html">Valentina</a></li>
+            <li><a href="rebecca.html">Rebecca</a></li>
+            <li><a href="emily.html">Emily</a></li>
+            <li><a href="ravneet.html">Ravneet</a></li>
+            <li><a href="amelia.html">Amelia</a></li>
+          </ul>
+        </li>
+        <li class="builds-menu">
+          <a href="park-map.html">Builds</a>
+          <ul class="builds-submenu" aria-label="Build pages">
+            <li><a href="build-1.html">Build 1</a></li>
+            <li><a href="build-2.html">Build 2</a></li>
+            <li><a href="build-3.html">Build 3</a></li>
+          </ul>
+        </li>
+        <li><a href="programmer.html">Meet the interior designer</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="eyebrow">Explore</p>
+    <h1>Student journeys</h1>
+    <div class="page-intro">
+      <p>Each of us followed one question through four builds. Pick a student, then flip the pages to see how their thinking moved. Use the buttons, the arrow keys, or swipe.</p>
+    </div>
+    <div class="pick" id="pick" role="group" aria-label="Choose a student"></div>
+    <div class="book-wrap"><div class="book" id="book" tabindex="0" role="group" aria-label="Journey book. Use the left and right arrow keys to turn pages."></div></div>
+    <div class="bk-ctl">
+      <button type="button" class="button" id="prev">&larr; Back</button>
+      <span id="pageno" aria-live="polite"></span>
+      <button type="button" class="button" id="next">Next &rarr;</button>
+    </div>
+    <div class="bk-dots" id="dots" role="group" aria-label="Jump to a page"></div>
+    <p><a href="park-map.html">Back to the map</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by our group. Welcome to the playroom.</p>
+  </footer>
+  <script src="script.js" defer></script>
+  <script>
+  (function () {
+    var students = {
+ "rebecca": {
+  "name": "Rebecca",
+  "photo": "kid-rebecca.jpg",
+  "orig": "images/Becca_Baby_Photo.JPG",
+  "b": {
+   "1": "Asks what role non-living things play in our world, and ends by noting that this still leaves open what consciousness really does in the physical world, including whether it can start a causal chain of its own.",
+   "3": "Starts out thinking objects gain agency only through people, then reads Gell’s “unfinished business” as reconsolidation: identity is revised through our ongoing relationships with objects, not just inside the mind.",
+   "4": "Objection: unfinished business seems to create fixity, not revision. Answer: because the relationship never closes, the past stays open, and whether the result is paralysis or revision depends on what the mind brings to it.",
+   "5": "Sets Gell beside Scarry on reconsolidation. For Scarry an object’s revision can finish once the need is met, for Gell it stays open, and both show objects carrying past perceptions between minds."
+  }
+ },
+ "amelia": {
+  "name": "Amelia",
+  "photo": "kid-amelia.jpg",
+  "orig": "",
+  "b": {
+   "1": "Asks how much agency consciousness has if our attention and behavior can be directed by things outside our control, and concludes that consciousness takes part in perception and action in constant interaction with the world.",
+   "3": "Reads Gell’s patterns as more than a claim about the power of objects: complex patterns create chances for deliberation, because viewers weigh different ways to approach something they cannot instantly understand.",
+   "4": "Objection to her own claim: patterns do constrain attention, but they do not completely determine the response. Deliberation works within the possibilities an object leaves open.",
+   "5": "Sets Gell beside Milton on deliberation. Imagining alternatives creates the possibility of choice, but it does not guarantee freedom in making one."
+  }
+ },
+ "ravneet": {
+  "name": "Ravneet",
+  "photo": "kid-ravneet.jpg",
+  "orig": "images/Ravneet_Pic.JPEG",
+  "b": {
+   "1": "Starts from science: if every action can be explained by neurons and signals, what makes an action intentional? Argues that social context, with the patterns and objects around us, gives actions their meaning.",
+   "3": "Reflexivity, or awareness of being aware. Patterns and their puzzles can trigger it, but recognizing a problem does not guarantee solving it, as with the ghost that cannot find its way.",
+   "4": "Objection: reflexivity might not need a crisis, since a familiar pattern can be read again from memory. Answer: it takes real questioning each time, not mindless repetition.",
+   "5": "Compares reflexivity in Gell and Scarry. Gell’s objects challenge us, Scarry’s objects extend us, and both see the agency of objects as long-lasting."
+  }
+ },
+ "owen": {
+  "name": "Owen",
+  "photo": "kid-owen.jpg",
+  "orig": "images/Owen_baby_photo.JPG",
+  "b": {
+   "1": "Gell treats consciousness anthropologically instead of neuroscientifically, with personhood spread beyond the head, but never settles whether our conscious mind is really the one holding the brush.",
+   "3": "Phenomenality: the feeling of “what it is like to be me.” Patterns shape that feeling, so it cannot be found only inside a person or reduced to neural activity.",
+   "4": "Objection: objects may only cause the feeling of being me, not be part of it. Answer: the pattern pushes back and sets the terms of the experience, and inner versus outer is only relative.",
+   "5": "Compares Gell and Scarry on phenomenality. Gell’s experience starts in captivation and Scarry’s in pain, yet both describe a cycle between person and object, and felt experience may act only through objects."
+  }
+ },
+ "valentina": {
+  "name": "Valentina",
+  "photo": "kid-valentina.jpg",
+  "orig": "images/valentina_--__baby_photo.jpeg",
+  "b": {
+   "1": "Asks whether consciousness is a voice trapped inside the brain, and follows Gell’s idea that a person is spread across relationships, memories, and objects.",
+   "3": "Narration: how an artist’s intention can outlast the artist. Argues that the sequence an intention sets in motion may count as part of consciousness.",
+   "4": "Objection: this confuses lasting effects with lasting consciousness. Answer: narration is how an intention keeps shaping events after the conscious act has ended.",
+   "5": "Sets Gell beside Scarry on narration. Gell’s patterns develop beyond the artist’s control, Scarry’s objects carry an imagined purpose, and what persists is influence, not consciousness itself."
+  }
+ },
+ "emily": {
+  "name": "Emily",
+  "photo": "kid-emily.jpg",
+  "orig": "images/Emily_Baby_Photo.JPEG",
+  "b": {
+   "1": "A trap with no walls: Celtic knotwork pulls a spirit away from its plan. If nothing physical holds it, what does? She asks what consciousness actually controls.",
+   "3": "Reflexivity: complex patterns can interrupt perception so that we notice our own mind at work, without giving us control over it.",
+   "4": "Revises her own claim: difficulty alone does not produce self-awareness. The kolam shows reflexivity in noticing the gap between what we know and what we can see.",
+   "5": "Sets Gell beside Milton’s Eve on reflexivity: being aware of our thinking does not mean we understand where it comes from."
+  }
+ }
+};
+    var order = ['rebecca', 'amelia', 'ravneet', 'owen', 'valentina', 'emily'];
+    var titles = { 1: 'The first idea', 3: 'One quality of consciousness', 4: 'An objection to myself', 5: 'Comparing with another writer' };
+    var pick = document.getElementById('pick'), book = document.getElementById('book'), dots = document.getElementById('dots');
+    var cur = 0, pages = [], who = null, pickBtns = {};
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
+    function link(text, href) { var a = el('a', null, text); a.href = href; return a; }
+    function makePhoto(s) {
+      if (!s.photo) return el('div', 'bk-initial', s.name.charAt(0));
+      var img = el('img', 'bk-photo');
+      img.src = s.photo;
+      img.alt = 'Baby photo of ' + s.name;
+      img.onerror = function () { img.onerror = null; img.src = s.orig; };
+      return img;
+    }
+    function build(key) {
+      who = key;
+      var s = students[key];
+      book.textContent = '';
+      pages = [];
+      var cover = el('div', 'bk-page bk-cover');
+      cover.appendChild(makePhoto(s));
+      cover.appendChild(el('h2', null, s.name + '’s journey'));
+      cover.appendChild(el('p', 'bk-text', 'Four builds, one question. Turn the page to begin.'));
+      pages.push(cover);
+      [1, 3, 4, 5].forEach(function (n) {
+        var p = el('div', 'bk-page');
+        p.appendChild(el('span', 'bk-chip', 'Build ' + n));
+        p.appendChild(el('h2', null, titles[n]));
+        p.appendChild(el('p', 'bk-text', s.b[String(n)]));
+        var l = el('p');
+        l.appendChild(link('Read ' + s.name + '’s Build ' + n + ' essay', 'build-' + n + '.html#' + key));
+        p.appendChild(l);
+        pages.push(p);
+      });
+      var tog = el('div', 'bk-page');
+      tog.appendChild(el('span', 'bk-chip', 'Together'));
+      tog.appendChild(el('h2', null, 'Two builds we wrote as a group'));
+      tog.appendChild(el('p', 'bk-text', 'In Build 2 we read Westworld through Gell. In Build 6 we looked back and asked how consciousness develops through art and agency.'));
+      var l2 = el('p');
+      l2.appendChild(link('Build 2', 'build-2.html'));
+      l2.appendChild(document.createTextNode('  ·  '));
+      l2.appendChild(link('Build 6', 'build-6.html'));
+      tog.appendChild(l2);
+      pages.push(tog);
+      var end = el('div', 'bk-page bk-cover');
+      end.appendChild(el('h2', null, 'The end, for now'));
+      end.appendChild(el('p', 'bk-text', 'Read another journey, or put two essays side by side.'));
+      var nxt = order[(order.indexOf(key) + 1) % order.length];
+      var b = el('button', 'button', 'Read ' + students[nxt].name + '’s journey');
+      b.type = 'button';
+      b.addEventListener('click', function () { build(nxt); });
+      end.appendChild(b);
+      end.appendChild(link('Compare two essays', 'compare.html'));
+      pages.push(end);
+      pages.forEach(function (p, i) {
+        p.style.zIndex = pages.length - i;
+        if (i > 0 && i < pages.length) p.appendChild(el('span', 'bk-num', i + ' / ' + (pages.length - 1)));
+        book.appendChild(p);
+      });
+      dots.textContent = '';
+      pages.forEach(function (p, i) {
+        var d = el('button');
+        d.type = 'button';
+        d.setAttribute('aria-label', 'Go to page ' + (i + 1));
+        d.addEventListener('click', function () { go(i); });
+        dots.appendChild(d);
+      });
+      Object.keys(pickBtns).forEach(function (k) { pickBtns[k].setAttribute('aria-pressed', k === key ? 'true' : 'false'); });
+      cur = 0;
+      go(0);
+    }
+    function go(i) {
+      cur = Math.max(0, Math.min(pages.length - 1, i));
+      pages.forEach(function (p, j) { p.classList.toggle('turned', j < cur); });
+      Array.prototype.forEach.call(dots.children, function (d, j) { d.setAttribute('aria-current', j === cur ? 'true' : 'false'); });
+      document.getElementById('pageno').textContent = 'Page ' + (cur + 1) + ' of ' + pages.length;
+      document.getElementById('prev').disabled = cur === 0;
+      document.getElementById('next').disabled = cur === pages.length - 1;
+    }
+    order.forEach(function (k) {
+      var b = el('button', null, students[k].name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { build(k); });
+      pick.appendChild(b);
+      pickBtns[k] = b;
+    });
+    document.getElementById('prev').addEventListener('click', function () { go(cur - 1); });
+    document.getElementById('next').addEventListener('click', function () { go(cur + 1); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') go(cur + 1);
+      else if (e.key === 'ArrowLeft') go(cur - 1);
+    });
+    var x0 = null;
+    book.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    book.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0; x0 = null;
+      if (dx < -50) go(cur + 1); else if (dx > 50) go(cur - 1);
+    });
+    var start = (location.hash || '').slice(1);
+    build(order.indexOf(start) > -1 ? start : 'rebecca');
+  })();
+  </script>
+</body>
+</html>

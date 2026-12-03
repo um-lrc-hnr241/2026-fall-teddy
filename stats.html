@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builds Map — Teddy</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1rem;margin:0 0 1.5rem}
+    .kpi{padding:1rem;border:2px solid #8a5a2b;border-radius:0.9rem;background:#fff;text-align:center;font-weight:700;color:#182a35}
+    .kpi b{display:block;font-size:2.2rem;line-height:1.1;color:#2b5486}
+    .chart{margin:0 0 2rem;padding:1.25rem 1.5rem;border:2px solid #8a5a2b;border-radius:1rem;background:#fff;color:#182a35}
+    .chart h2{margin-top:0;font-size:1.3rem}
+    .row{display:grid;grid-template-columns:8.5rem 1fr 3.5rem;align-items:center;gap:0.6rem;margin:0.4rem 0;font-weight:700;font-size:0.95rem}
+    .track{height:1.1rem;border-radius:999px;background:#eadfc6;overflow:hidden}
+    .fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#a84712,#f5a06b);transition:width 1s cubic-bezier(0.2,0.8,0.2,1)}
+    .row .val{text-align:right}
+    .chart ol{margin:0;padding-left:1.3rem;line-height:1.8}
+    @media (max-width:36rem){.row{grid-template-columns:6rem 1fr 3rem}}
+    @media (prefers-reduced-motion:reduce){.fill{transition:none}}
+    html[data-theme="night"] .kpi,html[data-theme="night"] .chart{background:#16263a;color:#efe6d2;border-color:#3a5a78}
+    html[data-theme="night"] .kpi b{color:#8cc6f0}
+    html[data-theme="night"] .track{background:#27425a}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <p class="site-title"><a href="index.html">Teddy</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li class="kids-menu">
+          <a href="hosts.html">Meet the kids</a>
+          <ul class="kids-submenu" aria-label="Meet each kid">
+            <li><a href="owen.html">Owen</a></li>
+            <li><a href="valentina.html">Valentina</a></li>
+            <li><a href="rebecca.html">Rebecca</a></li>
+            <li><a href="emily.html">Emily</a></li>
+            <li><a href="ravneet.html">Ravneet</a></li>
+            <li><a href="amelia.html">Amelia</a></li>
+          </ul>
+        </li>
+        <li class="builds-menu">
+          <a href="park-map.html">Builds</a>
+          <ul class="builds-submenu" aria-label="Build pages">
+            <li><a href="build-1.html">Build 1</a></li>
+            <li><a href="build-2.html">Build 2</a></li>
+            <li><a href="build-3.html">Build 3</a></li>
+          </ul>
+        </li>
+        <li><a href="programmer.html">Meet the interior designer</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="eyebrow">Explore</p>
+    <h1>Stats dashboard</h1>
+    <div class="page-intro">
+      <p>Everything on this page is counted live from our essays, so it stays correct as new ones arrive.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <section class="chart" aria-labelledby="c1"><h2 id="c1">Words written in each build</h2><div id="byBuild"></div></section>
+    <section class="chart" aria-labelledby="c2"><h2 id="c2">Key words we use most</h2><div id="byWord"></div></section>
+    <section class="chart" aria-labelledby="c3"><h2 id="c3">Pages of Gell we cite most</h2><div id="byPage"></div></section>
+    <section class="chart" aria-labelledby="c4"><h2 id="c4">Longest essays</h2><ol id="longest"></ol></section>
+    <p><a href="park-map.html">Back to the map</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by our group. Welcome to the playroom.</p>
+  </footer>
+  <script src="script.js" defer></script>
+  <script>
+  (function () {
+    var RX = { object: /\bobjects?\b/g, consciousness: /\bconscious(?:ness)?\b/g, pattern: /\bpatterns?\b/g, person: /\bperson(?:hood|al)?s?\b/g, art: /\bart(?:work|ist|ists)?\b/g, agency: /\bagency\b/g, intention: /\bintent(?:ion|ions|ional|ionally)?\b/g, awareness: /\baware(?:ness)?\b/g, experience: /\bexperience[sd]?\b/g, reflexivity: /\breflexiv\w+\b/g, perception: /\bperce\w+\b/g, action: /\bactions?\b/g, demon: /\bdemons?\b/g, mind: /\bmind\b/g, control: /\bcontrol\w*\b/g, reconsolidation: /\breconsolidat\w+\b/g, knotwork: /\bknotwork\b|\bkolam\b/g, trap: /\btrap\w*\b/g, narration: /\bnarrat\w+\b/g, body: /\bbod(?:y|ies)\b/g, attention: /\battention\b/g, memory: /\bmemor(?:y|ies)\b/g, social: /\bsocial\b/g, phenomenal: /\bphenomenal\w*\b/g, maze: /\bmaze\b/g, choice: /\bchoices?\b|\bchoose\b/g };
+    function citedPages(t) {
+      var out = [], m, re = /\(([^()]*\d[^()]*)\)/g;
+      t = t.replace(/\u2013/g, '-');
+      while ((m = re.exec(t))) {
+        var g = m[1];
+        if (/^\s*[IVX]+\s*,/.test(g)) continue;
+        if (/[A-Za-z]{3,}/.test(g.replace(/(?:Gell|Scarry|Milton|and|pp?\.?|pages?)/g, ''))) continue;
+        var rest = g.replace(/(\d+)\s*-\s*(\d+)/g, function (x, a, b) { out.push(+a, +b); return ' '; });
+        (rest.match(/\d+/g) || []).forEach(function (x) { out.push(+x); });
+      }
+      var tp = /\bpages?\s+(\d+)(?:\s*(?:-|and|to)\s*(\d+))?/g;
+      while ((m = tp.exec(t))) { out.push(+m[1]); if (m[2]) out.push(+m[2]); }
+      return out.filter(function (p) { return p >= 1 && p <= 250; });
+    }
+    function words(t) { return (t.match(/\S+/g) || []).length; }
+    function bars(host, rows, fmt) {
+      var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
+      rows.forEach(function (r) {
+        var row = document.createElement('div'); row.className = 'row';
+        var l = document.createElement('span'); l.textContent = r[0];
+        var tr = document.createElement('span'); tr.className = 'track';
+        var f = document.createElement('i'); f.className = 'fill'; f.setAttribute('data-w', (100 * r[1] / max).toFixed(1));
+        tr.appendChild(f);
+        var v = document.createElement('span'); v.className = 'val'; v.textContent = fmt ? fmt(r[1]) : r[1];
+        row.appendChild(l); row.appendChild(tr); row.appendChild(v);
+        host.appendChild(row);
+      });
+    }
+    function kpi(host, n, label) {
+      var d = document.createElement('div'); d.className = 'kpi';
+      var b = document.createElement('b'); b.textContent = '0'; b.setAttribute('data-to', n);
+      d.appendChild(b); d.appendChild(document.createTextNode(label)); host.appendChild(d);
+    }
+    fetch('essays-all.json').then(function (r) { return r.json(); }).then(function (all) {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var total = 0, byBuild = {}, wc = {}, pg = {};
+      all.forEach(function (e) {
+        var t = e.paras.join(' '), n = words(t), low = t.toLowerCase();
+        e.n = n; total += n;
+        byBuild[e.build] = (byBuild[e.build] || 0) + n;
+        Object.keys(RX).forEach(function (k) { var m = low.match(new RegExp(RX[k].source, 'g')); if (m) wc[k] = (wc[k] || 0) + m.length; });
+        citedPages(t).forEach(function (p) { pg[p] = (pg[p] || 0) + 1; });
+      });
+      var k = document.getElementById('kpis');
+      kpi(k, all.length, 'essays'); kpi(k, total, 'words'); kpi(k, Object.keys(byBuild).length, 'builds');
+      kpi(k, Object.keys(pg).length, 'Gell pages cited'); kpi(k, Math.round(total / all.length), 'words per essay');
+      bars(document.getElementById('byBuild'), Object.keys(byBuild).map(function (b) { return ['Build ' + b, byBuild[b]]; }), function (v) { return v.toLocaleString(); });
+      bars(document.getElementById('byWord'), Object.keys(wc).map(function (w) { return [w, wc[w]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 12));
+      bars(document.getElementById('byPage'), Object.keys(pg).map(function (p) { return ['Page ' + p, pg[p]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8));
+      all.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 5).forEach(function (e) {
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = 'build-' + e.build + '.html' + (e.id === 'group' ? '' : '#' + e.id);
+        a.textContent = 'Build ' + e.build + ' · ' + e.name;
+        li.appendChild(a); li.appendChild(document.createTextNode(' (' + e.n.toLocaleString() + ' words)'));
+        document.getElementById('longest').appendChild(li);
+      });
+      function animate() {
+        Array.prototype.forEach.call(document.querySelectorAll('.fill'), function (f) { f.style.width = f.getAttribute('data-w') + '%'; });
+        Array.prototype.forEach.call(document.querySelectorAll('.kpi b'), function (b) {
+          var to = +b.getAttribute('data-to');
+          if (reduce) { b.textContent = to.toLocaleString(); return; }
+          var s = Date.now();
+          (function tick() { var t = Math.min(1, (Date.now() - s) / 1100); b.textContent = Math.round(to * t).toLocaleString(); if (t < 1) requestAnimationFrame(tick); })();
+        });
+      }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { animate(); io.disconnect(); } }, { threshold: 0.1 });
+        io.observe(document.getElementById('kpis'));
+      } else { animate(); }
+    }).catch(function () {
+      document.getElementById('kpis').textContent = 'The essays could not be loaded. Check that essays-all.json is in the site.';
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builds Map — Teddy</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .cmp-pick{display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;margin:0 0 1rem}
+    .cmp-pick label{display:block;font-weight:700;margin-bottom:0.2rem}
+    .cmp-pick select{min-width:14rem;padding:0.5rem 0.7rem;border:2px solid #8a5a2b;border-radius:0.5rem;background:#fff;color:#182a35;font:inherit}
+    .cmp-shared{margin:0 0 1rem;padding:0.9rem 1.2rem;border:2px dashed #8a5a2b;border-radius:0.75rem;background:#fff8e6;color:#2b2113}
+    .cmp-shared strong{margin-right:0.4rem}
+    .cmp-shared span{display:inline-block;margin:0.15rem 0.3rem 0.15rem 0;padding:0.1rem 0.6rem;border-radius:999px;background:#f7cf59;font-weight:700;font-size:0.95rem}
+    .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1.25rem;align-items:start}
+    .cmp article{padding:1.2rem 1.4rem;border:2px solid #8a5a2b;border-top:0.45rem solid #947000;border-radius:0.75rem;background:#fff;color:#182a35;max-height:75vh;overflow:auto;line-height:1.7}
+    .cmp h2{margin-top:0;font-size:1.3rem}
+    .cmp p{margin:0 0 0.9rem}
+    .cmp-words{margin:0 0 0.8rem;color:#465965;font-weight:700}
+    html[data-theme="night"] .cmp-pick select{background:#16263a;color:#efe6d2}
+    html[data-theme="night"] .cmp article{background:#16263a;color:#efe6d2}
+    html[data-theme="night"] .cmp-shared{background:#1f2a35;color:#efe6d2}
+    html[data-theme="night"] .cmp-shared span{color:#182a35}
+    html[data-theme="night"] .cmp-words{color:#b4c0cc}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <p class="site-title"><a href="index.html">Teddy</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li class="kids-menu">
+          <a href="hosts.html">Meet the kids</a>
+          <ul class="kids-submenu" aria-label="Meet each kid">
+            <li><a href="owen.html">Owen</a></li>
+            <li><a href="valentina.html">Valentina</a></li>
+            <li><a href="rebecca.html">Rebecca</a></li>
+            <li><a href="emily.html">Emily</a></li>
+            <li><a href="ravneet.html">Ravneet</a></li>
+            <li><a href="amelia.html">Amelia</a></li>
+          </ul>
+        </li>
+        <li class="builds-menu">
+          <a href="park-map.html">Builds</a>
+          <ul class="builds-submenu" aria-label="Build pages">
+            <li><a href="build-1.html">Build 1</a></li>
+            <li><a href="build-2.html">Build 2</a></li>
+            <li><a href="build-3.html">Build 3</a></li>
+          </ul>
+        </li>
+        <li><a href="programmer.html">Meet the interior designer</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="eyebrow">Explore</p>
+    <h1>Compare essays</h1>
+    <div class="page-intro">
+      <p>Pick any two essays and read them side by side, like Owen’s and Ravneet’s Build 3. The strip shows which key words they both use.</p>
+    </div>
+    <div class="cmp-pick">
+      <div><label for="sel-a">Left essay</label><select id="sel-a"></select></div>
+      <button type="button" class="button" id="swap">Swap</button>
+      <div><label for="sel-b">Right essay</label><select id="sel-b"></select></div>
+    </div>
+    <p class="cmp-shared" id="shared" aria-live="polite"></p>
+    <div class="cmp"><article id="col-a"></article><article id="col-b"></article></div>
+    <p><a href="park-map.html">Back to the map</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by our group. Welcome to the playroom.</p>
+  </footer>
+  <script src="script.js" defer></script>
+  <script>
+  (function () {
+    var RX = { object: /\bobjects?\b/g, consciousness: /\bconscious(?:ness)?\b/g, pattern: /\bpatterns?\b/g, person: /\bperson(?:hood|al)?s?\b/g, art: /\bart(?:work|ist|ists)?\b/g, agency: /\bagency\b/g, intention: /\bintent(?:ion|ions|ional|ionally)?\b/g, awareness: /\baware(?:ness)?\b/g, experience: /\bexperience[sd]?\b/g, reflexivity: /\breflexiv\w+\b/g, perception: /\bperce\w+\b/g, action: /\bactions?\b/g, demon: /\bdemons?\b/g, mind: /\bmind\b/g, control: /\bcontrol\w*\b/g, reconsolidation: /\breconsolidat\w+\b/g, knotwork: /\bknotwork\b|\bkolam\b/g, trap: /\btrap\w*\b/g, narration: /\bnarrat\w+\b/g, body: /\bbod(?:y|ies)\b/g, attention: /\battention\b/g, memory: /\bmemor(?:y|ies)\b/g, social: /\bsocial\b/g, phenomenal: /\bphenomenal\w*\b/g, maze: /\bmaze\b/g, choice: /\bchoices?\b|\bchoose\b/g };
+    var a = document.getElementById('sel-a'), b = document.getElementById('sel-b'), data = [];
+    function label(e) { return 'Build ' + e.build + ' · ' + e.name; }
+    function counts(e) {
+      var t = e.paras.join(' ').toLowerCase(), c = {};
+      Object.keys(RX).forEach(function (k) { var m = t.match(new RegExp(RX[k].source, 'g')); if (m) c[k] = m.length; });
+      return c;
+    }
+    function fill(sel, def) {
+      data.forEach(function (e, i) {
+        var o = document.createElement('option');
+        o.value = i;
+        o.textContent = label(e);
+        sel.appendChild(o);
+      });
+      sel.value = def;
+    }
+    function draw(col, e) {
+      col.textContent = '';
+      var h = document.createElement('h2');
+      h.textContent = label(e);
+      col.appendChild(h);
+      var w = document.createElement('p');
+      w.className = 'cmp-words';
+      w.textContent = e.paras.join(' ').split(/\s+/).length + ' words';
+      col.appendChild(w);
+      e.paras.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; col.appendChild(p); });
+      var l = document.createElement('p');
+      var x = document.createElement('a');
+      x.href = 'build-' + e.build + '.html' + (e.id === 'group' ? '' : '#' + e.id);
+      x.textContent = 'Open this essay on its own page';
+      l.appendChild(x);
+      col.appendChild(l);
+    }
+    function render() {
+      var ea = data[Number(a.value)], eb = data[Number(b.value)];
+      draw(document.getElementById('col-a'), ea);
+      draw(document.getElementById('col-b'), eb);
+      var ca = counts(ea), cb = counts(eb), both = Object.keys(ca).filter(function (k) { return cb[k]; });
+      both.sort(function (x, y) { return Math.min(ca[y], cb[y]) - Math.min(ca[x], cb[x]); });
+      var box = document.getElementById('shared');
+      box.textContent = '';
+      var s = document.createElement('strong');
+      s.textContent = both.length ? 'Key words they share:' : 'No key words in common.';
+      box.appendChild(s);
+      both.slice(0, 10).forEach(function (k) {
+        var chip = document.createElement('span');
+        chip.textContent = k + ' (' + ca[k] + ' / ' + cb[k] + ')';
+        box.appendChild(chip);
+      });
+      try { history.replaceState(null, '', '#a=' + a.value + '&b=' + b.value); } catch (e) {}
+    }
+    fetch('essays-all.json').then(function (r) { return r.json(); }).then(function (all) {
+      data = all;
+      var m = /a=(\d+)&b=(\d+)/.exec(location.hash);
+      var iA = m ? +m[1] : all.findIndex(function (e) { return e.build === 3 && e.name === 'Owen'; });
+      var iB = m ? +m[2] : all.findIndex(function (e) { return e.build === 3 && e.name === 'Ravneet'; });
+      fill(a, Math.max(0, iA)); fill(b, Math.max(0, iB));
+      a.addEventListener('change', render);
+      b.addEventListener('change', render);
+      document.getElementById('swap').addEventListener('click', function () { var t = a.value; a.value = b.value; b.value = t; render(); });
+      render();
+    }).catch(function () {
+      document.getElementById('shared').textContent = 'The essays could not be loaded. Check that essays-all.json is in the site.';
+    });
+  })();
+  </script>
+</body>
+</html>
