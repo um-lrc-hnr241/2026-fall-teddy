@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builds Map — Teddy</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .pp-head{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem 1rem;margin:0 0 1rem;font-weight:800;font-size:1.2rem}
+    .pp-meter{flex:1;min-width:8rem;height:1rem;border-radius:999px;background:#eadfc6;overflow:hidden}
+    .pp-meter span{display:block;height:100%;width:0;background:#326b3d;transition:width 0.5s ease}
+    .stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1rem;margin:0 0 1.5rem;padding:0;list-style:none}
+    .stamp{display:flex;flex-direction:column;align-items:center;gap:0.35rem;padding:1rem 0.6rem;border:3px dashed #b9a98a;border-radius:1rem;background:#fff8e6;text-align:center;color:#7a6a4f}
+    .stamp .seal{display:flex;align-items:center;justify-content:center;width:4.2rem;height:4.2rem;border:4px double currentColor;border-radius:50%;font-size:1.5rem;font-weight:800;transform:rotate(-8deg);opacity:0.5}
+    .stamp b{font-size:1rem}
+    .stamp small{font-size:0.82rem;font-weight:600}
+    .stamp.got{border:3px solid #326b3d;background:#fff;color:#326b3d}
+    .stamp.got .seal{opacity:1;animation:stampIn 0.5s ease backwards}
+    .stamp.got small{color:#182a35}
+    @keyframes stampIn{from{transform:scale(2) rotate(-30deg);opacity:0}}
+    .cert{display:none;margin:0 0 1.5rem;padding:2rem 1.5rem;border:6px double #8a5a2b;border-radius:1rem;background:#fff8e6;text-align:center;color:#2b2113}
+    .cert.show{display:block}
+    .cert h2{margin-top:0;font-size:1.9rem}
+    .cert .who{font-size:1.8rem;font-weight:800;color:#a84712}
+    .cert-form{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;margin:1rem 0}
+    .cert-form input{padding:0.5rem 0.8rem;border:2px solid #8a5a2b;border-radius:0.5rem;font:inherit}
+    @media (prefers-reduced-motion:reduce){.stamp.got .seal{animation:none}.pp-meter span{transition:none}}
+    @media print{.site-header,.site-footer,.page-intro,.pp-head,.stamps,.cert-form,.theme-toggle,.back-to-top,main > p,.eyebrow,h1{display:none !important}.cert{display:block !important;border-color:#000}}
+    html[data-theme="night"] .stamp{background:#1f2a35;color:#9aa7b4;border-color:#3a5a78}
+    html[data-theme="night"] .stamp.got{background:#16263a;color:#8fd19e;border-color:#8fd19e}
+    html[data-theme="night"] .stamp.got small{color:#efe6d2}
+    html[data-theme="night"] .cert{background:#1f2a35;color:#efe6d2}
+    html[data-theme="night"] .cert .who{color:#f5a06b}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <p class="site-title"><a href="index.html">Teddy</a></p>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li class="kids-menu">
+          <a href="hosts.html">Meet the kids</a>
+          <ul class="kids-submenu" aria-label="Meet each kid">
+            <li><a href="owen.html">Owen</a></li>
+            <li><a href="valentina.html">Valentina</a></li>
+            <li><a href="rebecca.html">Rebecca</a></li>
+            <li><a href="emily.html">Emily</a></li>
+            <li><a href="ravneet.html">Ravneet</a></li>
+            <li><a href="amelia.html">Amelia</a></li>
+          </ul>
+        </li>
+        <li class="builds-menu">
+          <a href="park-map.html">Builds</a>
+          <ul class="builds-submenu" aria-label="Build pages">
+            <li><a href="build-1.html">Build 1</a></li>
+            <li><a href="build-2.html">Build 2</a></li>
+            <li><a href="build-3.html">Build 3</a></li>
+          </ul>
+        </li>
+        <li><a href="programmer.html">Meet the interior designer</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <p class="eyebrow">Explore</p>
+    <h1>Passport</h1>
+    <div class="page-intro">
+      <p>Collect a stamp for every build you read, every game you play, and every corner of the park you explore. Your stamps are kept in this browser. Get them all and you earn a certificate.</p>
+    </div>
+    <div class="pp-head"><span id="count">0 of 0 stamps</span><div class="pp-meter" aria-hidden="true"><span id="bar"></span></div></div>
+    <ul class="stamps" id="stamps"></ul>
+    <section class="cert" id="cert" aria-label="Explorer certificate">
+      <h2>Certificate of exploration</h2>
+      <p>This certifies that</p>
+      <p class="who" id="cert-name">A curious visitor</p>
+      <p>read every build, played every game, and explored the whole park.</p>
+      <p id="cert-date"></p>
+      <div class="cert-form">
+        <label for="name-in" class="sr">Your name</label>
+        <input id="name-in" type="text" placeholder="Type your name" maxlength="40">
+        <button type="button" class="button" id="print">Print it</button>
+      </div>
+    </section>
+    <p><button type="button" class="button" id="clear">Clear my stamps</button></p>
+    <p><a href="park-map.html">Back to the map</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <p>Made by our group. Welcome to the playroom.</p>
+  </footer>
+  <script src="script.js" defer></script>
+  <script>
+  (function () {
+    function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } }
+    var visits = read('passport-visits', []);
+    function seen(t) { return visits.indexOf(t) > -1; }
+    var stamps = [
+      ['1', 'Build 1', 'Read Build 1', function () { return seen('build-1'); }],
+      ['2', 'Build 2', 'Read Build 2', function () { return seen('build-2'); }],
+      ['3', 'Build 3', 'Read Build 3', function () { return seen('build-3'); }],
+      ['4', 'Build 4', 'Read Build 4', function () { return seen('build-4'); }],
+      ['5', 'Build 5', 'Read Build 5', function () { return seen('build-5'); }],
+      ['6', 'Build 6', 'Read Build 6', function () { return seen('build-6'); }],
+      ['K', 'Knotwork trap', 'Forget your plan', function () { return (read('trap-record', {}).count || 0) > 0; }],
+      ['M', 'The maze', 'Reach the center', function () { return (read('maze-record', {}).count || 0) > 0; }],
+      ['G', 'Guess who?', 'Finish all the photos', function () { return seen('guess-done'); }],
+      ['W', 'Word web', 'Open the word web', function () { return seen('word'); }],
+      ['P', 'Gell page map', 'Open the page map', function () { return seen('gell-map'); }],
+      ['T', 'Timeline', 'Open the timeline', function () { return seen('timeline'); }],
+      ['J', 'Journeys', 'Open a journey book', function () { return seen('journeys'); }],
+      ['C', 'Compare', 'Compare two essays', function () { return seen('compare'); }],
+      ['\u2605', 'Whole map', 'Uncover all 8 pins', function () { return read('park-explored', []).length >= 8; }],
+      ['\u263E', 'Night owl', 'Visit at night', function () { return seen('night'); }]
+    ];
+    var list = document.getElementById('stamps'), got = 0;
+    stamps.forEach(function (s) {
+      var on = false;
+      try { on = s[3](); } catch (e) {}
+      if (on) got++;
+      var li = document.createElement('li');
+      li.className = 'stamp' + (on ? ' got' : '');
+      var seal = document.createElement('span');
+      seal.className = 'seal';
+      seal.textContent = s[0];
+      var b = document.createElement('b');
+      b.textContent = s[1];
+      var sm = document.createElement('small');
+      sm.textContent = on ? 'Stamped!' : s[2];
+      li.appendChild(seal); li.appendChild(b); li.appendChild(sm);
+      list.appendChild(li);
+    });
+    document.getElementById('count').textContent = got + ' of ' + stamps.length + ' stamps';
+    document.getElementById('bar').style.width = (100 * got / stamps.length) + '%';
+    var cert = document.getElementById('cert'), input = document.getElementById('name-in');
+    if (got === stamps.length) {
+      cert.className = 'cert show';
+      document.getElementById('cert-date').textContent = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      input.value = read('passport-name', '');
+      function setName() { document.getElementById('cert-name').textContent = input.value.trim() || 'A curious visitor'; try { localStorage.setItem('passport-name', JSON.stringify(input.value)); } catch (e) {} }
+      input.addEventListener('input', setName);
+      setName();
+      document.getElementById('print').addEventListener('click', function () { window.print(); });
+    }
+    document.getElementById('clear').addEventListener('click', function () {
+      ['passport-visits', 'park-explored', 'trap-record', 'maze-record', 'play-tried', 'passport-name'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      location.reload();
+    });
+  })();
+  </script>
+</body>
+</html>
