@@ -1431,3 +1431,12 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
   j(); setTimeout(j, 400); setTimeout(j, 1500);
 })();
  
+/* Move the Search button out of the menu: small floating pill, bottom-right */
+(function () {
+  var s = document.createElement('style');
+  s.textContent = '.wow-btn{position:fixed;right:1rem;bottom:1rem;z-index:900;margin:0;padding:.45rem .9rem;background:#fffaf0;color:#182a35;border:2px solid #8a5a2b;box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .15s}' +
+    '.wow-btn:hover{transform:translateY(-2px)}' +
+    'html[data-theme="night"] .wow-btn{background:#16263a;color:#efe6d2;border-color:#3a5a78}' +
+    '@media (max-width:40rem){.wow-btn{right:.6rem;bottom:.6rem}}';
+  document.head.appendChild(s);
+})();
