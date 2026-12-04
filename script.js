@@ -967,3 +967,75 @@
     el.classList.add('sfx-hide'); io.observe(el);
   });
 })();
+
+/* ============================================================
+   11. Entrance: a title card you press to enter (home page, once per visit)
+   ============================================================ */
+(function () {
+  if (!document.querySelector('.playroom-hero')) return;
+  var force = location.hash === '#intro', seen = false;
+  try { seen = sessionStorage.getItem('park-entered') === '1'; } catch (e) {}
+  if (seen && !force) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var css = document.createElement('style');
+  css.textContent =
+    '#enter{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;text-align:center;color:#efe6d2;font-family:inherit;overflow:hidden}' +
+    '#enter .door{position:absolute;top:0;bottom:0;width:50.5%;background:radial-gradient(circle at 30% 20%,#1d3550,#0b1420 70%);transition:transform 1.1s cubic-bezier(.77,0,.18,1)}' +
+    '#enter .door.l{left:0}#enter .door.r{right:0}' +
+    '#enter.open .door.l{transform:translateX(-101%)}#enter.open .door.r{transform:translateX(101%)}' +
+    '#enter .inner{position:relative;z-index:2;max-width:42rem;padding:2rem;transition:opacity .5s,transform .8s}' +
+    '#enter.open .inner{opacity:0;transform:scale(.94)}' +
+    '#enter .eyebrow{letter-spacing:.3em;text-transform:uppercase;font-size:.8rem;color:#f5a06b;margin:0 0 1rem;opacity:0;animation:enFade 1s .2s forwards}' +
+    '#enter h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.05;margin:0 0 1rem;color:#fff}' +
+    '#enter h1 span{display:inline-block;opacity:0;animation:enDrop .9s cubic-bezier(.2,.9,.25,1) forwards}' +
+    '#enter p.sub{font-size:1.15rem;margin:0 0 2rem;opacity:0;animation:enFade 1s 1.2s forwards;color:#c9d6e2}' +
+    '#enter button.go{font:inherit;font-weight:800;font-size:1.15rem;letter-spacing:.08em;padding:.9rem 2.4rem;border-radius:999px;border:2px solid #f7cf59;background:transparent;color:#f7cf59;cursor:pointer;opacity:0;animation:enFade 1s 1.8s forwards,enPulse 2.4s 2.8s infinite;transition:background .2s,color .2s}' +
+    '#enter button.go:hover,#enter button.go:focus-visible{background:#f7cf59;color:#0b1420;outline:none}' +
+    '#enter .opts{position:absolute;left:0;right:0;bottom:1.4rem;z-index:2;display:flex;justify-content:center;gap:1.2rem;font-size:.85rem;opacity:0;animation:enFade 1s 2.2s forwards}' +
+    '#enter .opts button{font:inherit;background:none;border:0;color:#9fb3bf;cursor:pointer;text-decoration:underline;padding:.3rem}' +
+    '#enter .opts button[aria-pressed="true"]{color:#f7cf59}' +
+    '#enter .blk{position:absolute;z-index:1;border-radius:.5rem;opacity:.0;animation:enFade 1.5s forwards,enBob 7s ease-in-out infinite;pointer-events:none}' +
+    '@keyframes enDrop{0%{opacity:0;transform:translateY(-1.3em) rotate(-3deg)}65%{opacity:1}82%{transform:translateY(.07em)}100%{opacity:1;transform:none}}' +
+    '@keyframes enFade{to{opacity:1}}' +
+    '@keyframes enPulse{0%,100%{box-shadow:0 0 0 0 rgba(247,207,89,.45)}50%{box-shadow:0 0 0 14px rgba(247,207,89,0)}}' +
+    '@keyframes enBob{50%{transform:translateY(-14px) rotate(8deg)}}' +
+    'body.entering{overflow:hidden}' +
+    '@media (prefers-reduced-motion:reduce){#enter *,#enter .door{animation:none!important;opacity:1!important;transition:opacity .3s!important}#enter.open{opacity:0}#enter.open .door{transform:none}}';
+  document.head.appendChild(css);
+
+  var ov = document.createElement('div'); ov.id = 'enter'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Welcome');
+  function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x) n.textContent = x; return n; }
+  ov.appendChild(el('div', 'door l')); ov.appendChild(el('div', 'door r'));
+  var colors = ['#f5a06b', '#f7cf59', '#b9dfb9', '#9cc3e6', '#e6a8c8'];
+  [[8, 14, 38], [86, 22, 52], [14, 70, 46], [78, 74, 40], [48, 8, 30], [30, 40, 26], [66, 52, 30]].forEach(function (b, i) {
+    var k = el('div', 'blk'); k.style.cssText = 'left:' + b[0] + '%;top:' + b[1] + '%;width:' + b[2] + 'px;height:' + b[2] + 'px;background:' + colors[i % 5] + ';animation-delay:' + (0.4 + i * 0.15) + 's,' + (i * 0.8) + 's'; ov.appendChild(k);
+  });
+  var inner = el('div', 'inner');
+  inner.appendChild(el('p', 'eyebrow', 'Honors 241 · Teddy'));
+  var h = el('h1'); h.setAttribute('aria-label', 'Welcome to our playroom');
+  'Welcome to our playroom'.split(' ').forEach(function (w, i, a) { var s = el('span', '', w); s.setAttribute('aria-hidden', 'true'); s.style.animationDelay = (0.5 + i * 0.16) + 's'; h.appendChild(s); if (i < a.length - 1) h.appendChild(document.createTextNode(' ')); });
+  inner.appendChild(h);
+  inner.appendChild(el('p', 'sub', 'Where objects act, and minds are made. Press to begin.'));
+  var go = el('button', 'go', 'ENTER'); go.type = 'button'; inner.appendChild(go);
+  ov.appendChild(inner);
+  var opts = el('div', 'opts');
+  var mu = el('button', '', '♪ Start with music'); mu.type = 'button'; mu.setAttribute('aria-pressed', 'false');
+  var sk = el('button', '', 'Skip'); sk.type = 'button';
+  opts.appendChild(mu); opts.appendChild(sk); ov.appendChild(opts);
+  document.body.appendChild(ov); document.body.classList.add('entering'); go.focus();
+
+  var music = false;
+  mu.addEventListener('click', function () { music = !music; mu.setAttribute('aria-pressed', music ? 'true' : 'false'); mu.textContent = music ? '♪ Music on' : '♪ Start with music'; });
+  var done = false;
+  function enter(withMusic) {
+    if (done) return; done = true;
+    try { sessionStorage.setItem('park-entered', '1'); } catch (e) {}
+    if (withMusic && music) { var mb = document.querySelector('.tm-music'); if (mb && mb.getAttribute('aria-pressed') !== 'true') mb.click(); }
+    ov.classList.add('open'); document.body.classList.remove('entering');
+    setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); if (force) history.replaceState(null, '', location.pathname); window.scrollTo(0, 0); }, reduce ? 350 : 1300);
+  }
+  go.addEventListener('click', function () { enter(true); });
+  sk.addEventListener('click', function () { enter(false); });
+  document.addEventListener('keydown', function onKey(e) { if (done) { document.removeEventListener('keydown', onKey); return; } if (e.key === 'Escape') enter(false); });
+})();
