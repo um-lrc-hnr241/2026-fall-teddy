@@ -1,44 +1,12 @@
+/* Teddy playroom site: one script for every page.
+   Menus, tabs, photos and essay text live in the HTML files themselves.
+   This file only holds behaviour. Sections are numbered so you can find things. */
+
+/* ============================================================
+   1. Shared: back-to-top button and the "Guess who?" game
+   ============================================================ */
 (function () {
-  /* 0. Menu and list links open each build as one page with tabs (one-page links) */
-  document.querySelectorAll('a[href]').forEach(function (a) {
-    var h = a.getAttribute('href');
-    var m = h.match(/^build-([13])-([a-z]+)\.html$/);
-    if (m) { a.setAttribute('href', 'build-' + m[1] + '.html#' + m[2]); return; }
-    m = h.match(/^(?:builds|our-builds|all-builds)\.html#build-([123])$/);
-    if (m) a.setAttribute('href', 'build-' + m[1] + '.html');
-  });
-
-  document.querySelectorAll('nav[aria-label="Main"] > ul').forEach(function (ul) { if (ul.querySelector('a[href="word-web.html"]')) return; var li = document.createElement('li'); var a = document.createElement('a'); a.href = 'word-web.html'; a.textContent = 'Word web'; if (location.pathname.indexOf('word-web') > -1) a.setAttribute('aria-current', 'page'); li.appendChild(a); ul.insertBefore(li, ul.lastElementChild); }); var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* 1. Cards fade and slide in as you scroll */
-  if (!reduceMotion && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.card, .hero').forEach(function (el, i) {
-      el.classList.add('reveal');
-      el.style.transitionDelay = (i % 3) * 80 + 'ms';
-      io.observe(el);
-    });
-  }
-
-  /* 2. Builds page: drawers act like an accordion and open from menu links */
-  var drawers = document.querySelectorAll('details.object-drawer');
-  drawers.forEach(function (d) {
-    d.addEventListener('toggle', function () {
-      if (d.open) drawers.forEach(function (o) { if (o !== d) o.open = false; });
-    });
-  });
-  function openFromHash() {
-    var target = location.hash && document.querySelector(location.hash);
-    var d = target && target.querySelector('details.object-drawer');
-    if (d) d.open = true;
-  }
-  openFromHash();
-  window.addEventListener('hashchange', openFromHash);
-
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* 3. Back-to-top button */
   var top = document.createElement('button');
   top.type = 'button';
@@ -57,13 +25,14 @@
   var box = document.getElementById('guess-game');
   if (box) {
     var kids = [
-      { name: 'Emily', src: 'images/Emily_Baby_Photo.JPEG' },
-      { name: 'Valentina', src: 'images/valentina_--__baby_photo.jpeg' },
-      { name: 'Ravneet', src: 'images/Ravneet_Pic.JPEG' },
-      { name: 'Owen', src: 'images/Owen_baby_photo.JPG' },
-      { name: 'Rebecca', src: 'images/Becca_Baby_Photo.JPG' }
+      { name: 'Emily', src: 'kid-emily.jpg' },
+      { name: 'Valentina', src: 'kid-valentina.jpg' },
+      { name: 'Ravneet', src: 'kid-ravneet.jpg' },
+      { name: 'Owen', src: 'kid-owen.jpg' },
+      { name: 'Rebecca', src: 'kid-rebecca.jpg' },
+      { name: 'Amelia', src: 'kid-amelia.jpg' }
     ];
-    var names = kids.map(function (k) { return k.name; }).concat('Amelia');
+    var names = kids.map(function (k) { return k.name; });
     var order, round, score, locked;
 
     function el(tag, cls, text) {
@@ -133,6 +102,10 @@
     start();
   }
 })();
+
+/* ============================================================
+   2. Page fades, and the two Gell interactives
+   ============================================================ */
 (function () {
   /* Smooth page fades */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -261,13 +234,12 @@
   if (host.id === 'main') { host.appendChild(a); host.appendChild(b2); }
   else { host.parentNode.insertBefore(a, host.nextSibling); host.parentNode.insertBefore(b2, a.nextSibling); }
 })();
+
+/* ============================================================
+   3. Polish: tab icon, sticky header, reading progress, reading time, previous/next essay
+   ============================================================ */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* Old links to the builds page now open the map */
-  document.querySelectorAll('a[href]').forEach(function (a) {
-    if (/^(?:all-builds|our-builds)\.html$/.test(a.getAttribute('href'))) a.setAttribute('href', 'park-map.html');
-  });
 
   /* Teddy bear tab icon */
   if (!document.querySelector('link[rel~="icon"]')) {
@@ -345,63 +317,10 @@
     });
   }
 })();
-document.querySelectorAll('.builds-submenu').forEach(function (ul) {
-  var links = Array.prototype.slice.call(ul.querySelectorAll('a'));
-  for (var n = 1; n <= 8; n++) {
-    var has = links.some(function (a) { return a.textContent.trim() === 'Build ' + n; });
-    if (has) continue;
-    var li = document.createElement('li');
-    var a = document.createElement('a');
-    a.href = n === 4 ? 'build-4.html' : 'park-map.html';
-    a.textContent = 'Build ' + n;
-    li.appendChild(a);
-    ul.appendChild(li);
-  }
-});
-document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
-  var first = li.querySelector('a');
-  if (!first || first.textContent.trim() !== 'Build 4' || li.querySelector('.documents-submenu')) return;
-  li.classList.add('documents-menu');
-  var sub = document.createElement('ul');
-  sub.className = 'documents-submenu';
-  sub.setAttribute('aria-label', 'Build 4 essays');
-  [['valentina', 'Valentina'], ['owen', 'Owen'], ['ravneet', 'Ravneet'], ['emily', 'Emily']].forEach(function (p) {
-    var item = document.createElement('li');
-    var a = document.createElement('a');
-    a.href = 'build-4.html#' + p[0];
-    a.textContent = 'Build 4 - ' + p[1];
-    item.appendChild(a);
-    sub.appendChild(item);
-  });
-  li.appendChild(sub);
-});
-document.querySelectorAll('nav[aria-label="Main"] > ul').forEach(function (ul) {
-  Array.prototype.slice.call(ul.children).forEach(function (li) {
-    var a = li.querySelector('a');
-    if (a && /^(?:word-web|knotwork)\.html$/.test(a.getAttribute('href'))) ul.removeChild(li);
-  });
-  if (ul.querySelector('.play-menu')) return;
-  var li = document.createElement('li');
-  li.className = 'builds-menu play-menu';
-  var top = document.createElement('a');
-  top.href = 'play.html';
-  top.textContent = 'Play';
-  if (/play|knotwork|maze|word-web/.test(location.pathname)) top.setAttribute('aria-current', 'page');
-  li.appendChild(top);
-  var sub = document.createElement('ul');
-  sub.className = 'builds-submenu';
-  sub.setAttribute('aria-label', 'Games and activities');
-  [['Knotwork trap', 'knotwork.html'], ['The maze', 'maze.html'], ['Word web', 'word-web.html'], ['Guess who?', 'hosts.html#game-heading']].forEach(function (p) {
-    var item = document.createElement('li');
-    var link = document.createElement('a');
-    link.href = p[1];
-    link.textContent = p[0];
-    item.appendChild(link);
-    sub.appendChild(item);
-  });
-  li.appendChild(sub);
-  ul.insertBefore(li, ul.lastElementChild);
-});
+
+/* ============================================================
+   4. Home page: floating blocks, rotating word, live counters, quick links, question
+   ============================================================ */
 (function () {
   var hero = document.querySelector('.playroom-hero');
   if (!hero) return;
@@ -500,7 +419,7 @@ document.querySelectorAll('nav[aria-label="Main"] > ul').forEach(function (ul) {
   var parent = hero.parentNode;
   var stats = h('section', 'stats');
   stats.setAttribute('aria-label', 'Our site in numbers');
-  var nums = [[16, 'essays'], [4, 'builds so far'], [6, 'kids'], [4, 'games']];
+  var nums = [[26, 'essays'], [6, 'builds so far'], [6, 'kids'], [4, 'games']];
   var counters = nums.map(function (n) {
     var box = h('div', 'stat');
     var big = h('b', null, '0');
@@ -510,6 +429,14 @@ document.querySelectorAll('nav[aria-label="Main"] > ul').forEach(function (ul) {
     return { el: big, to: n[0] };
   });
   parent.insertBefore(stats, after);
+  var visible = false, ready = false, ran = false;
+  function maybeRun() { if (visible && ready && !ran) { ran = true; run(); } }
+  /* essays and builds are counted from essays-all.json, so they stay right when you add essays */
+  if (window.fetch) fetch('essays-all.json').then(function (r) { return r.json(); }).then(function (all) {
+    var seen = {}; all.forEach(function (e) { seen[e.build] = 1; });
+    counters[0].to = all.length; counters[1].to = Object.keys(seen).length;
+  }).catch(function () {}).then(function () { ready = true; maybeRun(); });
+  else ready = true;
   function run() {
     counters.forEach(function (c) {
       if (reduce) { c.el.textContent = c.to; return; }
@@ -523,10 +450,10 @@ document.querySelectorAll('nav[aria-label="Main"] > ul').forEach(function (ul) {
   }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { run(); io.disconnect(); }
+      if (entries[0].isIntersecting) { visible = true; maybeRun(); io.disconnect(); }
     }, { threshold: 0.4 });
     io.observe(stats);
-  } else { run(); }
+  } else { visible = true; maybeRun(); }
 
   var jump = h('section');
   var jh = h('h2', null, 'Jump in');
@@ -568,55 +495,10 @@ document.querySelectorAll('nav[aria-label="Main"] > ul').forEach(function (ul) {
   box.appendChild(more);
   parent.appendChild(box);
 })();
-document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
-  var first = li.querySelector('a');
-  if (!first || first.textContent.trim() !== 'Build 5' || li.querySelector('.documents-submenu')) return;
-  first.href = 'build-5.html';
-  li.classList.add('documents-menu');
-  var sub = document.createElement('ul');
-  sub.className = 'documents-submenu';
-  sub.setAttribute('aria-label', 'Build 5 essays');
-  [['rebecca', 'Rebecca'], ['valentina', 'Valentina'], ['owen', 'Owen'], ['ravneet', 'Ravneet'], ['emily', 'Emily']].forEach(function (p) {
-    var item = document.createElement('li');
-    var a = document.createElement('a');
-    a.href = 'build-5.html#' + p[0];
-    a.textContent = 'Build 5 - ' + p[1];
-    item.appendChild(a);
-    sub.appendChild(item);
-  });
-  li.appendChild(sub);
-});
-(function () {
-  /* Home page numbers. Change these when new essays or builds are added: essays, builds, kids, games */
-  var vals = [21, 5, 6, 4];
-  var stats = document.querySelector('.stats');
-  if (!stats) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fresh = [];
-  Array.prototype.forEach.call(stats.querySelectorAll('.stat b'), function (old) {
-    var nb = document.createElement('b');
-    nb.textContent = '0';
-    old.parentNode.replaceChild(nb, old);
-    fresh.push(nb);
-  });
-  function run() {
-    fresh.forEach(function (el, i) {
-      if (reduce) { el.textContent = vals[i]; return; }
-      var start = Date.now();
-      (function tick() {
-        var t = Math.min(1, (Date.now() - start) / 1000);
-        el.textContent = Math.round(vals[i] * t);
-        if (t < 1) requestAnimationFrame(tick);
-      })();
-    });
-  }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { run(); io.disconnect(); }
-    }, { threshold: 0.4 });
-    io.observe(stats);
-  } else { run(); }
-})();
+
+/* ============================================================
+   5. Game pages: how to play, why, and your record
+   ============================================================ */
 (function () {
   var box = document.querySelector('.maze-box, .trap');
   if (!box) return;
@@ -663,7 +545,7 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
 
   side.appendChild(h('h2', 'More to play'));
   var ul = h('ul');
-  [['Knotwork trap', 'knotwork.html'], ['The maze', 'maze.html'], ['Word web', 'word-web.html'], ['Guess who?', 'hosts.html#game-heading'], ['All games', 'play.html']].forEach(function (g) {
+  [['Knotwork trap', 'knotwork.html'], ['The maze', 'maze.html'], ['Word web', 'word-network-2.html'], ['Guess who?', 'hosts.html#game-heading'], ['All games', 'play.html']].forEach(function (g) {
     if (location.pathname.indexOf(g[1].split('.')[0]) > -1 && g[1] !== 'play.html') return;
     var li = h('li');
     li.appendChild(link(g[0], g[1]));
@@ -703,252 +585,11 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     }).observe(label, { childList: true, characterData: true, subtree: true });
   }
 })();
+
+/* ============================================================
+   6. Day and night in the park
+   ============================================================ */
 (function () {
-  /* Build 4: add Rebecca to the menu list */
-  document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
-    var first = li.querySelector('a');
-    if (!first || first.textContent.trim() !== 'Build 4') return;
-    var sub = li.querySelector('.documents-submenu');
-    if (!sub || sub.querySelector('a[href="build-4.html#rebecca"]')) return;
-    var item = document.createElement('li');
-    var a = document.createElement('a');
-    a.href = 'build-4.html#rebecca';
-    a.textContent = 'Build 4 - Rebecca';
-    item.appendChild(a);
-    sub.insertBefore(item, sub.firstChild);
-  });
-
-  /* Map: Build 4 now has five essays */
-  var pt = document.getElementById('panel-text');
-  if (pt && 'MutationObserver' in window) {
-    new MutationObserver(function () {
-      if (pt.textContent.indexOf('Four essays that each raise an objection') === 0) pt.textContent = pt.textContent.replace('Four essays', 'Five essays');
-    }).observe(pt, { childList: true, characterData: true, subtree: true });
-  }
-
-  /* Home page numbers: essays, builds, kids, games */
-  var vals = [22, 5, 6, 4];
-  var stats = document.querySelector('.stats');
-  if (!stats) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fresh = [];
-  Array.prototype.forEach.call(stats.querySelectorAll('.stat b'), function (old) {
-    var nb = document.createElement('b');
-    nb.textContent = '0';
-    old.parentNode.replaceChild(nb, old);
-    fresh.push(nb);
-  });
-  function run() {
-    fresh.forEach(function (el, i) {
-      if (reduce) { el.textContent = vals[i]; return; }
-      var start = Date.now();
-      (function tick() {
-        var t = Math.min(1, (Date.now() - start) / 1000);
-        el.textContent = Math.round(vals[i] * t);
-        if (t < 1) requestAnimationFrame(tick);
-      })();
-    });
-  }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { run(); io.disconnect(); }
-    }, { threshold: 0.4 });
-    io.observe(stats);
-  } else { run(); }
-})();
-(function () {
-  var box = document.querySelector('[data-tabs]');
-  if (!box || document.getElementById('rebecca')) return;
-  var list = box.querySelector('.tablist');
-  if (!list) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var paras = [
-    `Gell’s account of art points towards a form of reconsolidation that takes place partly outside the mind: through the “unfinished business” of patterned objects, the past remains open and is carried into the present, where identity continues to evolve through relationships with the material world. But one might object that reconsolidation does not fit Gell's conception of consciousness, as unfinished business seems to create fixity rather than revision. Reconsolidation is an idea dependent on change: the past travels into the present, where it is reshaped and goes on to affect the future. Gell's unfinished business, by contrast, is dependent on nothing ever being completed, and he describes patterns in terms of entanglement or being stuck. This relationship between person and pattern may turn out to be an ongoing loop, where the pattern and human being cannot break free. Be that as it may, I would argue that unfinished business is what keeps that loop open. Because the relationship never closes, the past remains exposed to new encounters, and each encounter can change how earlier ones are understood. Whether it leads to paralysis or revision depends on what the mind brings to it, which suggests that reconsolidation is shared between the person and the object, rather than belonging to either one alone.`,
-    `To answer this objection, it helps to clarify what reconsolidation actually requires. It is not that a relationship needs to be completed, but instead, just reopened. Unfinished business keeps the past open, and each return can change it. Take for example, the carpet in Gell’s reading. Gell describes the interaction between the carpet and its owner as "inexhaustible" (80) claiming it continues on for life. Although no owner can claim to have “entirely come to grips with its pattern,” the eye “singles out now this relation, this symmetry, now that” (80). One may wonder if noticing something new is the same as revising what came before. New perceptions can be seen as additions, rather than a change to previous interpretations. However, Gell's account of complex patterns suggests that new perceptions do change what had been seen before. The viewer of a pattern picks out a single shape, but then becomes “dimly aware that this ‘ground’ on which the shape is laid has the same shapes inscribed on it, but in reverse colour" (80). What the viewer first thought they had come to terms with changes, as they look into the pattern further. Each return to the carpet causes the owner to discover something new. Gell describes this exchange as a lag that produces not a frozen balance but “some renewed, residual, imbalance” (81). The relationship never ends, but is continuously reopened and continues to change. Closure produces fixity, while unfinished business sustains continuity.`,
-    `The example of apotropaic work meant to ward off a sort of evil demon seems to offer the strongest point for this objection. The demon confronting Celtic knotwork suffers a “paralysis of the will” (84) becoming stuck in the pattern. This may suggest that unfinished business leaves its subject fixed in place. What this point is missing is the goal that paralysis accomplishes. “Losing interest in whatever malevolent plan it had entertained previously” (84), the demon is not simply frozen; its past intention is displaced. What the pattern neutralizes is “the impetus of its malevolence” (86), a purpose the demon carried with it from the past. In this sense, the encounter with the pattern works like reconsolidation: the demon's past purpose is reopened in the present and does not come out the same. The trap, in other words, works by rewriting what it captures. The patterns themselves are not static either. The kolam threshold designs are rubbed out by passing feet and "renewed the next day” (85), suggesting that their protection depends on renewal rather than permanence. Even when Gell’s patterns appear to produce paralysis, they remain part of a continuous process in which the past is reopened and revised.`,
-    `This raises a question about the difference between the purposes of the pattern. If the same pattern can trap one mind and change another, what makes the difference? Gell’s discussion of kolam-based tattoos in India offers an answer. He explains that the tattoo serves as both a “map” (90), leading a dead woman to a loved one, and a “puzzle” (90) aiming to protect against punishments in the land of the dead. Therefore, the object's effect depends on who encounters it. The maze tattoo serves as a guide for women towards the land of the dead, where it is put back into use. By contrast, the same design also serves as a trap, for those who meet it that have no prior relationship with the pattern. As a result, unfinished business splits into two directions. The demons are held in place, while the woman uses the pattern to carry her forward. What separates paralysis from revision is not the pattern itself but the history between the pattern and the mind that meets it.`,
-    `At first glance, Gell’s unfinished business may seem disconnected from reconsolidation, since his pattern so often holds the mind in place. Yet, unfinished business is not the opposite of reconsolidation but its condition: because the relationship never closes, the past remains available to be reopened. Whether that reopening leads to paralysis or revision depends on what the mind brings to the encounter. The tattooed woman brings a lifetime with her design, so the pattern builds on her past. The demon, however, brings a malevolent plan, which the pattern overwrites. Even paralysis, then, is a kind of revision, one imposed on the mind rather than built from its own history. This suggests that reconsolidation, for Gell, is distributed between person and object, a view consistent with Gell's definition of the distributed person. Fixity, then, may not be the opposite of reconsolidation but one of its forms: when a mind meets a pattern with which it has no past. However, if one considers how Gell uses reconsolidation in order to explain why the same pattern can trap one mind but guide another, one can begin to see how reconsolidation might allow consciousness to intervene in the stream of physical causality to influence its course.`
-  ];
-
-  /* Rebecca's tab and essay */
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'tab';
-  btn.setAttribute('role', 'tab');
-  btn.setAttribute('data-for', 'rebecca');
-  btn.setAttribute('aria-selected', 'false');
-  btn.textContent = 'Rebecca';
-  list.insertBefore(btn, list.firstChild);
-  var panel = document.createElement('section');
-  panel.className = 'tab-panel';
-  panel.id = 'rebecca';
-  panel.setAttribute('role', 'tabpanel');
-  panel.setAttribute('aria-label', 'Build 4 by Rebecca');
-  var h2 = document.createElement('h2');
-  h2.textContent = 'Rebecca';
-  panel.appendChild(h2);
-  var words = 0;
-  paras.forEach(function (p) { words += p.split(/\s+/).length; });
-  var rt = document.createElement('p');
-  rt.className = 'read-time';
-  rt.textContent = '\u2248 ' + Math.max(1, Math.round(words / 200)) + ' min read';
-  panel.appendChild(rt);
-  var art = document.createElement('article');
-  art.className = 'essay';
-  paras.forEach(function (p) {
-    var el = document.createElement('p');
-    el.textContent = p;
-    art.appendChild(el);
-  });
-  panel.appendChild(art);
-  box.insertBefore(panel, box.querySelector('.tab-panel'));
-
-  /* Fresh tab controller for all five tabs (clones drop the old listeners) */
-  var tabs = Array.prototype.slice.call(list.querySelectorAll('.tab')).map(function (t) {
-    if (t === btn) return t;
-    var c = t.cloneNode(true);
-    t.parentNode.replaceChild(c, t);
-    return c;
-  });
-  var panels = Array.prototype.slice.call(box.querySelectorAll('.tab-panel'));
-  Array.prototype.forEach.call(box.querySelectorAll('.essay-steps'), function (r) { r.parentNode.removeChild(r); });
-  function show(id, focus) {
-    if (!panels.some(function (p) { return p.id === id; })) id = panels[0].id;
-    tabs.forEach(function (t) {
-      var on = t.getAttribute('data-for') === id;
-      t.setAttribute('aria-selected', on ? 'true' : 'false');
-      t.tabIndex = on ? 0 : -1;
-      if (on && focus) t.focus();
-    });
-    panels.forEach(function (p) { p.hidden = p.id !== id; });
-  }
-  function go(id, focus) {
-    show(id, focus);
-    history.replaceState(null, '', '#' + id);
-  }
-  tabs.forEach(function (t, i) {
-    t.addEventListener('click', function () { go(t.getAttribute('data-for')); });
-    t.addEventListener('keydown', function (e) {
-      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
-      if (j < 0) return;
-      e.preventDefault();
-      go(tabs[(j + tabs.length) % tabs.length].getAttribute('data-for'), true);
-    });
-  });
-  panels.forEach(function (p, i) {
-    var row = document.createElement('div');
-    row.className = 'essay-steps';
-    function step(label, j) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'button';
-      b.textContent = label;
-      b.addEventListener('click', function () {
-        go(panels[j].id);
-        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-      });
-      return b;
-    }
-    row.appendChild(i > 0 ? step('\u2190 ' + tabs[i - 1].textContent, i - 1) : document.createElement('span'));
-    if (i < panels.length - 1) row.appendChild(step(tabs[i + 1].textContent + ' \u2192', i + 1));
-    p.appendChild(row);
-  });
-  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
-  show(location.hash.slice(1));
-})();
-(function () {
-  /* Build 6: menu link */
-  document.querySelectorAll('.builds-submenu > li > a').forEach(function (a) {
-    if (a.textContent.trim() === 'Build 6') a.href = 'build-6.html';
-  });
-
-  /* Map: Build 6 pin and list */
-  var title = document.getElementById('panel-title');
-  var text = document.getElementById('panel-text');
-  var link = document.getElementById('panel-link');
-  if (title && text && link && 'MutationObserver' in window) {
-    var st = document.createElement('style');
-    st.textContent = '.pin.soon:not(.fog)[aria-label^="Build 6,"] .dot{opacity:1}';
-    document.head.appendChild(st);
-    new MutationObserver(function () {
-      if (title.textContent.indexOf('Build 6') !== 0) return;
-      text.textContent = 'The group essay that looks back across Builds 1 to 5 and asks how consciousness develops through art and agency.';
-      link.href = 'build-6.html';
-      link.textContent = 'Enter Build 6';
-      link.classList.remove('off');
-    }).observe(title, { childList: true, characterData: true, subtree: true });
-  }
-  Array.prototype.forEach.call(document.querySelectorAll('.map-list li'), function (li) {
-    if (li.textContent.indexOf('Builds 6 to 8') !== 0) return;
-    li.textContent = '';
-    var a = document.createElement('a');
-    a.href = 'build-6.html';
-    a.textContent = 'Build 6';
-    li.appendChild(a);
-    var more = document.createElement('li');
-    more.textContent = 'Builds 7 and 8: still unexplored';
-    li.parentNode.insertBefore(more, li.nextSibling);
-  });
-
-  /* Home page numbers: essays, builds, kids, games */
-  var vals = [23, 6, 6, 4];
-  var stats = document.querySelector('.stats');
-  if (!stats) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fresh = [];
-  Array.prototype.forEach.call(stats.querySelectorAll('.stat b'), function (old) {
-    var nb = document.createElement('b');
-    nb.textContent = '0';
-    old.parentNode.replaceChild(nb, old);
-    fresh.push(nb);
-  });
-  function run() {
-    fresh.forEach(function (el, i) {
-      if (reduce) { el.textContent = vals[i]; return; }
-      var start = Date.now();
-      (function tick() {
-        var t = Math.min(1, (Date.now() - start) / 1000);
-        el.textContent = Math.round(vals[i] * t);
-        if (t < 1) requestAnimationFrame(tick);
-      })();
-    });
-  }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { run(); io.disconnect(); }
-    }, { threshold: 0.4 });
-    io.observe(stats);
-  } else { run(); }
-})();
-(function () {
-  /* Explore menu: timeline, Gell page map, word web */
-  document.querySelectorAll('nav[aria-label="Main"] > ul').forEach(function (ul) {
-    if (ul.querySelector('.explore-menu')) return;
-    var li = document.createElement('li');
-    li.className = 'builds-menu explore-menu';
-    var top = document.createElement('a');
-    top.href = 'timeline.html';
-    top.textContent = 'Explore';
-    if (/timeline|gell-map|word-network/.test(location.pathname)) top.setAttribute('aria-current', 'page');
-    li.appendChild(top);
-    var sub = document.createElement('ul');
-    sub.className = 'builds-submenu';
-    sub.setAttribute('aria-label', 'Explore the essays');
-    [['How our thinking changed', 'timeline.html'], ['Gell page map', 'gell-map.html'], ['Word web', 'word-network.html']].forEach(function (p) {
-      var item = document.createElement('li');
-      var a = document.createElement('a');
-      a.href = p[1];
-      a.textContent = p[0];
-      item.appendChild(a);
-      sub.appendChild(item);
-    });
-    li.appendChild(sub);
-    ul.insertBefore(li, ul.lastElementChild);
-  });
-
-  /* The word web now lives at its new address */
-  Array.prototype.forEach.call(document.querySelectorAll('a[href="word-web.html"]'), function (a) { a.setAttribute('href', 'word-network.html'); });
-
   /* Day and night in the park */
   var root = document.documentElement;
   var css = document.createElement('style');
@@ -1014,195 +655,15 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
   });
   paint(false);
 })();
-(function () {
-  /* Amelia: menu entries for Builds 3, 4, and 5 */
-  [3, 4, 5].forEach(function (n) {
-    document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
-      var first = li.querySelector('a');
-      if (!first || first.textContent.trim() !== 'Build ' + n) return;
-      var sub = li.querySelector('.documents-submenu');
-      if (!sub || sub.querySelector('a[href="build-' + n + '.html#amelia"]')) return;
-      var item = document.createElement('li');
-      var a = document.createElement('a');
-      a.href = 'build-' + n + '.html#amelia';
-      a.textContent = 'Build ' + n + ' - Amelia';
-      item.appendChild(a);
-      var after = null;
-      Array.prototype.forEach.call(sub.children, function (c) { if (/Rebecca/.test(c.textContent)) after = c; });
-      sub.insertBefore(item, after ? after.nextSibling : sub.firstChild);
-    });
-  });
 
-  /* Map: essay counts in the descriptions */
-  var pt = document.getElementById('panel-text');
-  if (pt && 'MutationObserver' in window) {
-    new MutationObserver(function () {
-      var t = pt.textContent;
-      var n = t.replace(/^(Four|Five) essays that each raise an objection/, 'Six essays that each raise an objection')
-        .replace(/^Five essays that each take one quality/, 'Six essays that each take one quality')
-        .replace('Five essays that set Gell beside another writer, Elaine Scarry in most and Milton in one', 'Six essays that set Gell beside another writer, Elaine Scarry in most and Milton in two');
-      if (n !== t) pt.textContent = n;
-    }).observe(pt, { childList: true, characterData: true, subtree: true });
-  }
-
-  /* Home page numbers: essays, builds, kids, games */
-  var vals = [26, 6, 6, 4];
-  var stats = document.querySelector('.stats');
-  if (stats) {
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var fresh = [];
-    Array.prototype.forEach.call(stats.querySelectorAll('.stat b'), function (old) {
-      var nb = document.createElement('b');
-      nb.textContent = '0';
-      old.parentNode.replaceChild(nb, old);
-      fresh.push(nb);
-    });
-    var run = function () {
-      fresh.forEach(function (el, i) {
-        if (reduce) { el.textContent = vals[i]; return; }
-        var start = Date.now();
-        (function tick() {
-          var t = Math.min(1, (Date.now() - start) / 1000);
-          el.textContent = Math.round(vals[i] * t);
-          if (t < 1) requestAnimationFrame(tick);
-        })();
-      });
-    };
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { run(); io.disconnect(); }
-      }, { threshold: 0.4 });
-      io.observe(stats);
-    } else { run(); }
-  }
-
-  /* Extra essays: tabs added from extra-essays.json on the Build 3, 4, and 5 pages */
-  var m = /build-(\d)\.html/.exec(location.pathname);
-  var box = document.querySelector('[data-tabs]');
-  if (!m || !box || !window.fetch) return;
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  fetch('extra-essays.json').then(function (r) { return r.json(); }).then(function (all) {
-    var mine = all.filter(function (e) { return String(e.build) === m[1] && !document.getElementById(e.id); });
-    var list = box.querySelector('.tablist');
-    if (!mine.length || !list) return;
-    mine.forEach(function (e) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tab';
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('data-for', e.id);
-      btn.setAttribute('aria-selected', 'false');
-      btn.textContent = e.name;
-      var prevTab = list.querySelector('[data-for="' + e.after + '"]');
-      list.insertBefore(btn, prevTab ? prevTab.nextSibling : list.firstChild);
-      var panel = document.createElement('section');
-      panel.className = 'tab-panel';
-      panel.id = e.id;
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-label', 'Build ' + e.build + ' by ' + e.name);
-      var h2 = document.createElement('h2');
-      h2.textContent = e.name;
-      panel.appendChild(h2);
-      var words = 0;
-      e.paras.slice(4).forEach(function (p) { words += p.split(/\s+/).length; });
-      var rt = document.createElement('p');
-      rt.className = 'read-time';
-      rt.textContent = '\u2248 ' + Math.max(1, Math.round(words / 200)) + ' min read';
-      panel.appendChild(rt);
-      var art = document.createElement('article');
-      art.className = 'essay';
-      e.paras.forEach(function (p) {
-        var el = document.createElement('p');
-        p.split(/(Art and Agency|Paradise Lost)/).forEach(function (part) {
-          if (part === 'Art and Agency' || part === 'Paradise Lost') {
-            var em = document.createElement('em');
-            em.textContent = part;
-            el.appendChild(em);
-          } else if (part) { el.appendChild(document.createTextNode(part)); }
-        });
-        art.appendChild(el);
-      });
-      panel.appendChild(art);
-      var prevPanel = document.getElementById(e.after);
-      box.insertBefore(panel, prevPanel ? prevPanel.nextSibling : box.querySelector('.tab-panel'));
-    });
-    var tabs = Array.prototype.slice.call(list.querySelectorAll('.tab')).map(function (t) {
-      var c = t.cloneNode(true);
-      t.parentNode.replaceChild(c, t);
-      return c;
-    });
-    var panels = Array.prototype.slice.call(box.querySelectorAll('.tab-panel'));
-    Array.prototype.forEach.call(box.querySelectorAll('.essay-steps'), function (r) { r.parentNode.removeChild(r); });
-    var show = function (id, focus) {
-      if (!panels.some(function (p) { return p.id === id; })) id = panels[0].id;
-      tabs.forEach(function (t) {
-        var on = t.getAttribute('data-for') === id;
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        t.tabIndex = on ? 0 : -1;
-        if (on && focus) t.focus();
-      });
-      panels.forEach(function (p) { p.hidden = p.id !== id; });
-    };
-    var go = function (id, focus) { show(id, focus); history.replaceState(null, '', '#' + id); };
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { go(t.getAttribute('data-for')); });
-      t.addEventListener('keydown', function (ev) {
-        var j = ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : -1;
-        if (j < 0) return;
-        ev.preventDefault();
-        go(tabs[(j + tabs.length) % tabs.length].getAttribute('data-for'), true);
-      });
-    });
-    panels.forEach(function (p, i) {
-      var row = document.createElement('div');
-      row.className = 'essay-steps';
-      var step = function (label, j) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'button';
-        b.textContent = label;
-        b.addEventListener('click', function () {
-          go(panels[j].id);
-          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
-        });
-        return b;
-      };
-      row.appendChild(i > 0 ? step('\u2190 ' + tabs[i - 1].textContent, i - 1) : document.createElement('span'));
-      if (i < panels.length - 1) row.appendChild(step(tabs[i + 1].textContent + ' \u2192', i + 1));
-      p.appendChild(row);
-    });
-    window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
-    show(location.hash.slice(1));
-  }).catch(function () {});
-})();
+/* ============================================================
+   7. Same-size photos and the passport
+   ============================================================ */
 (function () {
-  /* The Explore pages now include every essay, at new addresses */
-  var moved = { 'timeline.html': 'timeline-2.html', 'gell-map.html': 'gell-map-2.html', 'word-network.html': 'word-network-2.html', 'word-web.html': 'word-network-2.html' };
-  Array.prototype.forEach.call(document.querySelectorAll('a[href]'), function (a) {
-    var h = a.getAttribute('href');
-    if (moved[h]) a.setAttribute('href', moved[h]);
-  });
-})();
-(function () {
-  /* Same-size photos, faster loading, and no jump to Google Drive */
-  var THUMBS = { 'Emily_Baby_Photo': 'kid-emily.jpg', 'valentina_--__baby_photo': 'kid-valentina.jpg', 'Ravneet_Pic': 'kid-ravneet.jpg', 'Owen_baby_photo': 'kid-owen.jpg', 'Becca_Baby_Photo': 'kid-rebecca.jpg' };
   var st = document.createElement('style');
   st.textContent = 'main .card img:not(.gell-portrait){display:block;width:100%;max-width:18rem;aspect-ratio:1/1;object-fit:cover;object-position:center 25%;border-radius:0.75rem;margin:0 auto 1rem}' +
     'main .card .photo-placeholder{aspect-ratio:1/1;min-height:0;max-width:18rem;margin:0 auto 1rem}';
   document.head.appendChild(st);
-  Array.prototype.forEach.call(document.querySelectorAll('main .card a[href*="drive.google.com"] > img'), function (img) {
-    var a = img.parentNode;
-    a.parentNode.replaceChild(img, a);
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('img'), function (img) {
-    var src = img.getAttribute('src') || '';
-    Object.keys(THUMBS).forEach(function (k) {
-      if (src.indexOf(k) > -1) {
-        img.onerror = function () { img.onerror = null; img.src = src; };
-        img.src = THUMBS[k];
-      }
-    });
-  });
 
   /* Passport: remember which pages and games you have visited */
   var visits = [];
@@ -1229,26 +690,16 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
       if (/You got \d+ out of/.test(game.textContent)) stamp('guess-done');
     }).observe(game, { childList: true, subtree: true, characterData: true });
   }
-
-  /* Explore menu: journeys, compare, passport */
-  Array.prototype.forEach.call(document.querySelectorAll('.explore-menu .builds-submenu'), function (sub) {
-    [['Student journeys', 'journeys.html'], ['Compare essays', 'compare.html'], ['Passport', 'passport.html']].forEach(function (p) {
-      if (sub.querySelector('a[href="' + p[1] + '"]')) return;
-      var item = document.createElement('li');
-      var a = document.createElement('a');
-      a.href = p[1];
-      a.textContent = p[0];
-      item.appendChild(a);
-      sub.appendChild(item);
-    });
-  });
 })();
- 
+
+/* ============================================================
+   8. Search (Cmd/Ctrl+K or /) and the night-sky starfield
+   ============================================================ */
 /* WOW: command palette (Cmd/Ctrl+K or /), living starfield, stats link */
 (function () {
   if (window.__wow) return; window.__wow = true;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- 
+
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent =
@@ -1272,7 +723,11 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     '.wow-btn{border:2px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:.2rem .7rem;font:inherit;font-size:.85rem;cursor:pointer;margin-left:.5rem}' +
     '@media (prefers-reduced-motion:reduce){#wow-pal.open{animation:none}}';
   document.head.appendChild(css);
- 
+  var pos = document.createElement('style'); pos.textContent = '.back-to-top{bottom:7rem!important;right:1rem!important}' + '.wow-btn{position:fixed;right:1rem;bottom:1rem;z-index:900;margin:0;padding:.45rem .9rem;background:#fffaf0;color:#182a35;border:2px solid #8a5a2b;box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .15s}' +
+    '.wow-btn:hover{transform:translateY(-2px)}' +
+    'html[data-theme="night"] .wow-btn{background:#16263a;color:#efe6d2;border-color:#3a5a78}' +
+    '@media (max-width:40rem){.wow-btn{right:.6rem;bottom:.6rem}}'; document.head.appendChild(pos);
+
   /* ---------- starfield ---------- */
   var cv = document.createElement('canvas'); cv.id = 'wow-stars'; document.body.appendChild(cv);
   var cx = cv.getContext && cv.getContext('2d'), stars = [], mx = 0.5, my = 0.5, raf = 0;
@@ -1304,14 +759,14 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
   addEventListener('mousemove', function (e) { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; });
   document.addEventListener('visibilitychange', function () { if (!raf) frame(); });
   frame();
- 
+
   /* ---------- command palette ---------- */
   var pages = [
     ['Home', 'index.html'], ['Meet the kids', 'hosts.html'], ['Owen', 'owen.html'], ['Valentina', 'valentina.html'], ['Rebecca', 'rebecca.html'],
     ['Emily', 'emily.html'], ['Ravneet', 'ravneet.html'], ['Amelia', 'amelia.html'], ['Park map (all builds)', 'park-map.html'],
     ['Play (games)', 'play.html'], ['Knotwork trap', 'knotwork.html'], ['Maze', 'maze.html'], ['Meet the interior designer (Gell)', 'programmer.html'],
-    ['Timeline', 'timeline-2.html'], ['Gell page map', 'gell-map-2.html'], ['Word web', 'word-network-2.html'], ['Journeys (flip books)', 'journeys-2.html'],
-    ['Compare essays', 'compare-2.html'], ['Passport', 'passport.html'], ['Stats dashboard', 'stats.html']
+    ['Timeline', 'timeline-2.html'], ['Gell page map', 'gell-map-2.html'], ['Word web', 'word-network-2.html'], ['Journeys (flip books)', 'journeys.html'],
+    ['Compare essays', 'compare.html'], ['Passport', 'passport.html'], ['Stats dashboard', 'stats.html'], ['Host database', 'host-database.html']
   ];
   var data = null, loading = false;
   function load() { if (data || loading) return; loading = true; fetch('essays-all.json').then(function (r) { return r.json(); }).then(function (d) { data = d; if (pal.classList.contains('open')) render(); }).catch(function () { data = []; }); }
@@ -1369,88 +824,15 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); render(); }
     else if (e.key === 'Enter' && items[sel]) { e.preventDefault(); location.href = items[sel].u; }
   });
- 
-  /* ---------- search button + Stats menu item ---------- */
+
+  /* ---------- search button ---------- */
   var nav = document.querySelector('.site-header nav');
   if (nav) { var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'wow-btn'; bt.textContent = 'Search ⌘K'; bt.addEventListener('click', open); nav.appendChild(bt); }
-  var ex = document.querySelector('.explore-menu ul');
-  if (ex && !ex.querySelector('a[href="stats.html"]')) { var li = document.createElement('li'), a = document.createElement('a'); a.href = 'stats.html'; a.textContent = 'Stats dashboard'; li.appendChild(a); ex.appendChild(li); }
 })();
- 
-/* FIXES: Amelia photo, Build links never open Google Docs, Compare link */
-(function () {
-  var COMPARE = 'compare-2.html';
-  function target(a) {
-    var t = (a.textContent || '').replace(/\s+/g, ' ').trim(), m;
-    if ((m = t.match(/^Build\s*(\d)\s*[-–—:]\s*(\w+)/i))) return 'build-' + m[1] + '.html#' + m[2].toLowerCase();
-    if ((m = t.match(/^Build\s*(\d)\b/i))) return 'build-' + m[1] + '.html';
-    return '';
-  }
-  function bad(a) { var h = a.getAttribute('href') || ''; return /docs\.google|drive\.google/i.test(h); }
-  function fixAll() {
-    var as = document.querySelectorAll('a'), i, a, h, t;
-    for (i = 0; i < as.length; i++) {
-      a = as[i]; h = a.getAttribute('href') || '';
-      if (/compare[^\/]*\.html/i.test(h) && h.indexOf(COMPARE) < 0) a.setAttribute('href', COMPARE);
-      else if (bad(a) && (t = target(a))) { a.setAttribute('href', t); a.removeAttribute('target'); }
-    }
-  }
-  document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a') : null;
-    if (!a) return;
-    var h = a.getAttribute('href') || '';
-    if (bad(a) && a.closest('header, nav, .site-header, .builds-menu, .park-map, #map, main')) {
-      var t = target(a); if (t) { e.preventDefault(); e.stopPropagation(); location.href = t; }
-    }
-  }, true);
-  fixAll(); setTimeout(fixAll, 400); setTimeout(fixAll, 1500);
-  if (window.MutationObserver) new MutationObserver(function () { clearTimeout(fixAll._t); fixAll._t = setTimeout(fixAll, 80); }).observe(document.body, { childList: true, subtree: true });
- 
-  /* Amelia's photo */
-  var PHOTO = 'kid-amelia.jpg';
-  function photo() {
-    var cards = document.querySelectorAll('.kid-grid > *, .kid-card, .kids-grid > *');
-    Array.prototype.forEach.call(cards, function (c) {
-      if (!/amelia/i.test(c.textContent) || /Valentina|Owen|Rebecca/.test(c.textContent)) return;
-      var img = c.querySelector('img');
-      if (img) { if (img.getAttribute('src') !== PHOTO) { img.setAttribute('src', PHOTO); img.alt = 'Baby photo of Amelia'; img.removeAttribute('srcset'); } return; }
-      var ph = c.querySelector('.placeholder, .photo-placeholder, [class*="placeholder"], figure');
-      img = document.createElement('img'); img.src = PHOTO; img.alt = 'Baby photo of Amelia';
-      if (ph) { ph.textContent = ''; ph.appendChild(img); } else c.insertBefore(img, c.firstChild);
-    });
-    if (/amelia\.html/i.test(location.pathname)) {
-      var m = document.querySelector('main'), have = m && m.querySelector('img');
-      if (have) { if (have.getAttribute('src') !== PHOTO) { have.setAttribute('src', PHOTO); have.alt = 'Baby photo of Amelia'; } }
-      else if (m) { var im = document.createElement('img'); im.src = PHOTO; im.alt = 'Baby photo of Amelia'; im.style.cssText = 'width:min(18rem,100%);aspect-ratio:1/1;object-fit:cover;border-radius:1rem;border:2px solid #8a5a2b;display:block;margin:1rem 0'; var h1 = m.querySelector('h1'); h1 && h1.nextSibling ? m.insertBefore(im, h1.nextSibling) : m.appendChild(im); }
-    }
-  }
-  photo(); setTimeout(photo, 400); setTimeout(photo, 1500);
-})();
-(function () {
-  function j() { var as = document.querySelectorAll('a[href$="journeys.html"]'); for (var i = 0; i < as.length; i++) as[i].setAttribute('href', 'journeys-2.html'); }
-  j(); setTimeout(j, 400); setTimeout(j, 1500);
-})();
- 
-/* Move the Search button out of the menu: small floating pill, bottom-right */
-(function () {
-  var s = document.createElement('style');
-  s.textContent = '.wow-btn{position:fixed;right:1rem;bottom:1rem;z-index:900;margin:0;padding:.45rem .9rem;background:#fffaf0;color:#182a35;border:2px solid #8a5a2b;box-shadow:0 4px 14px rgba(0,0,0,.2);transition:transform .15s}' +
-    '.wow-btn:hover{transform:translateY(-2px)}' +
-    'html[data-theme="night"] .wow-btn{background:#16263a;color:#efe6d2;border-color:#3a5a78}' +
-    '@media (max-width:40rem){.wow-btn{right:.6rem;bottom:.6rem}}';
-  document.head.appendChild(s);
-})();
-/* Host database link in the Explore menu */
-(function () {
-  function add() {
-    var ex = document.querySelector('.explore-menu ul');
-    if (!ex || ex.querySelector('a[href="host-database.html"]')) return;
-    var li = document.createElement('li'), a = document.createElement('a');
-    a.href = 'host-database.html'; a.textContent = 'Host database'; li.appendChild(a); ex.appendChild(li);
-  }
-  add(); setTimeout(add, 400); setTimeout(add, 1500);
-})();
-(function(){var s=document.createElement('script');s.src='amelia-embed.js';document.head.appendChild(s);})();
+
+/* ============================================================
+   9. Sliding titles and the optional music
+   ============================================================ */
 /* Sliding-down titles + optional original ambient music (off until you tap) */
 (function () {
   if (window.__tm) return; window.__tm = true;
@@ -1535,6 +917,10 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     }
   }
 })();
+
+/* ============================================================
+   10. Scroll effects
+   ============================================================ */
 /* Scroll effects: the big title drifts down and fades as you scroll, sections slide up as they appear */
 (function () {
   if (window.__sfx) return; window.__sfx = true;
