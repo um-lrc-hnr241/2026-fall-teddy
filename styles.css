@@ -674,3 +674,19 @@ main > .eyebrow + h1 + section.card img {
   list-style: none;
   font-weight: 650;
 }
+
+/* Meet the kids: 3x2 grid beside the decisions log */
+.kids-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.kids-layout .kid-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:1rem}
+.decision-log{background:#fffdf4;border:2px solid #f7cf59;border-radius:1rem;padding:1.1rem 1.2rem;max-height:34rem;overflow:auto;position:sticky;top:5rem}
+.decision-log h3{margin:0 0 .2rem}
+.decision-log .log-sub{margin:0 0 .8rem;font-size:.85rem;opacity:.75}
+.decision-log ol{list-style:none;margin:0;padding:0 0 0 1rem;border-left:3px solid #9cc3e6}
+.decision-log li{position:relative;margin:0 0 1rem}
+.decision-log li::before{content:"";position:absolute;left:-1.5rem;top:.35rem;width:.7rem;height:.7rem;border-radius:50%;background:#f5a06b}
+.decision-log time{display:block;font-weight:800;font-size:.85rem;color:#c9622a}
+.decision-log li p{margin:.15rem 0 0;font-size:.88rem;line-height:1.45}
+@media (max-width:900px){.kids-layout{grid-template-columns:1fr}.decision-log{position:static;max-height:none}}
+@media (max-width:520px){.kids-layout .kid-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.kids-layout .kid-grid .card{padding:.8rem}
+.kids-layout .kid-grid .card h3{font-size:1.05rem}
