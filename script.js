@@ -1535,3 +1535,49 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
     }
   }
 })();
+/* Scroll effects: the big title drifts down and fades as you scroll, sections slide up as they appear */
+(function () {
+  if (window.__sfx) return; window.__sfx = true;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  var css = document.createElement('style');
+  css.textContent =
+    '.sfx-h{will-change:translate,opacity}' +
+    '.sfx-hide{opacity:0;translate:0 46px;transition:opacity .8s cubic-bezier(.2,.8,.2,1),translate .8s cubic-bezier(.2,.8,.2,1)!important}' +
+    '.sfx-hide.sfx-in{opacity:1;translate:0 0}';
+  document.head.appendChild(css);
+
+  /* 1. title drifts down + fades while you scroll the top of the page */
+  var title = document.querySelector('.hero h1, .playroom-hero h1, main h1, h1');
+  var art = document.querySelector('.hero img, .playroom-hero img, .hero-art');
+  var ticking = false;
+  if (title) title.classList.add('sfx-h');
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      var y = window.pageYOffset || 0;
+      if (title) { title.style.translate = '0 ' + Math.min(y * 0.45, 260) + 'px'; title.style.opacity = Math.max(0, 1 - y / 520); }
+      if (art) art.style.translate = '0 ' + Math.min(y * 0.18, 120) + 'px';
+      ticking = false;
+    });
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* 2. sections slide up as they come into view */
+  if (!('IntersectionObserver' in window)) return;
+  var sel = 'main h2, main .card, main .page-intro, main .hdb, main .chart, main .kpi, main .game-layout, main .tile, main .essay-links';
+  var seen = [], list = document.querySelectorAll(sel), n = 0;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      var d = (n++ % 4) * 90, t = e.target;
+      setTimeout(function () { t.classList.add('sfx-in'); setTimeout(function () { t.classList.remove('sfx-hide', 'sfx-in'); }, 1000); }, d);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  Array.prototype.forEach.call(list, function (el) {
+    if (el.closest('.tab-panel[hidden], [hidden]') || el.contains(title) || el === title) return;
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.9 && (window.pageYOffset || 0) < 5) return; /* already on screen at load: leave alone */
+    el.classList.add('sfx-hide'); io.observe(el);
+  });
+})();
