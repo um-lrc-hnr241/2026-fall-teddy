@@ -1451,3 +1451,87 @@ document.querySelectorAll('.builds-submenu > li').forEach(function (li) {
   add(); setTimeout(add, 400); setTimeout(add, 1500);
 })();
 (function(){var s=document.createElement('script');s.src='amelia-embed.js';document.head.appendChild(s);})();
+/* Sliding-down titles + optional original ambient music (off until you tap) */
+(function () {
+  if (window.__tm) return; window.__tm = true;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var css = document.createElement('style');
+  css.textContent =
+    '@keyframes tmDrop{0%{opacity:0;transform:translateY(-1.1em) rotate(-2deg)}60%{opacity:1}80%{transform:translateY(.08em)}100%{opacity:1;transform:none}}' +
+    '@keyframes tmFade{from{opacity:0;transform:translateY(-.6em)}to{opacity:1;transform:none}}' +
+    '.tm-w{display:inline-block;opacity:0;animation:tmDrop .85s cubic-bezier(.2,.9,.25,1) forwards}' +
+    '.tm-e{animation:tmFade .6s ease-out both}' +
+    '.tm-music{position:fixed;right:1rem;bottom:4rem;z-index:900;border:2px solid #8a5a2b;background:#fffaf0;color:#182a35;border-radius:999px;padding:.45rem .9rem;font:inherit;font-size:.85rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2)}' +
+    '.tm-music[aria-pressed="true"]{background:#f7cf59}' +
+    'html[data-theme="night"] .tm-music{background:#16263a;color:#efe6d2;border-color:#3a5a78}' +
+    'html[data-theme="night"] .tm-music[aria-pressed="true"]{background:#7a5a10;color:#fff}' +
+    '@media (prefers-reduced-motion:reduce){.tm-w,.tm-e{animation:none;opacity:1}}';
+  document.head.appendChild(css);
+
+  /* ---- titles ---- */
+  function drop() {
+    var h = document.querySelector('main h1, .hero h1, h1');
+    if (!h || h.getAttribute('data-tm')) return; h.setAttribute('data-tm', '1');
+    var eb = document.querySelector('main .eyebrow, .hero .eyebrow'); if (eb && !reduce) eb.classList.add('tm-e');
+    if (reduce) return;
+    var onlyText = true, i; for (i = 0; i < h.childNodes.length; i++) if (h.childNodes[i].nodeType !== 3) onlyText = false;
+    if (!onlyText) { h.classList.add('tm-w'); return; }
+    var words = h.textContent.trim().split(/\s+/); h.textContent = ''; h.setAttribute('aria-label', words.join(' '));
+    words.forEach(function (w, k) {
+      var s = document.createElement('span'); s.className = 'tm-w'; s.textContent = w; s.setAttribute('aria-hidden', 'true'); s.style.animationDelay = (0.1 + k * 0.12) + 's';
+      h.appendChild(s); if (k < words.length - 1) h.appendChild(document.createTextNode(' '));
+    });
+  }
+  drop();
+
+  /* ---- music: an original slow music-box tune made in the browser ---- */
+  var AC = window.AudioContext || window.webkitAudioContext, ctx, master, timer, on = false, bar = 0, nextT = 0;
+  var F = function (n) { return 440 * Math.pow(2, (n - 69) / 12); };
+  var prog = [[57, [69, 72, 76, 72]], [53, [65, 69, 72, 69]], [48, [67, 72, 76, 72]], [55, [67, 71, 74, 71]],
+              [57, [69, 72, 76, 81]], [53, [65, 69, 72, 77]], [52, [64, 68, 71, 76]], [57, [69, 72, 76, 72]]];
+  function note(freq, t, dur, vol) {
+    var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = freq; o2.frequency.value = freq * 2;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var g2 = ctx.createGain(); g2.gain.value = 0.25; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(master);
+    o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  }
+  function schedule() {
+    while (nextT < ctx.currentTime + 1.5) {
+      var c = prog[bar % prog.length], beat = 0.62, i;
+      note(F(c[0]), nextT, 2.4, 0.16);
+      for (i = 0; i < 8; i++) note(F(c[1][i % 4] + (i > 5 ? 0 : 0)), nextT + i * beat / 2 * 1.0, 1.1, 0.07);
+      nextT += beat * 4; bar++;
+    }
+  }
+  function start() {
+    if (!AC) return; if (!ctx) {
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.0001;
+      var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+      var d = ctx.createDelay(1); d.delayTime.value = 0.32; var fb = ctx.createGain(); fb.gain.value = 0.35; d.connect(fb); fb.connect(d);
+      master.connect(lp); lp.connect(ctx.destination); lp.connect(d); d.connect(ctx.destination);
+    }
+    if (ctx.resume) ctx.resume(); on = true; nextT = ctx.currentTime + 0.1;
+    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 1.2);
+    schedule(); timer = setInterval(schedule, 400); ui();
+  }
+  function stop() {
+    on = false; clearInterval(timer);
+    if (ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.6); setTimeout(function () { if (!on && ctx.suspend) ctx.suspend(); }, 700); }
+    ui();
+  }
+  var btn;
+  function save(v) { try { localStorage.setItem('park-music', v ? '1' : '0'); } catch (e) {} }
+  function ui() { if (btn) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.textContent = on ? '♪ Music on' : '♪ Music off'; } }
+  if (AC) {
+    btn = document.createElement('button'); btn.type = 'button'; btn.className = 'tm-music'; btn.setAttribute('aria-label', 'Toggle background music');
+    btn.addEventListener('click', function (e) { e.stopPropagation(); if (on) { stop(); save(false); } else { start(); save(true); } });
+    document.body.appendChild(btn); ui();
+    var want = false; try { want = localStorage.getItem('park-music') === '1'; } catch (e) {}
+    if (want) {
+      var go = function () { removeEventListener('pointerdown', go); removeEventListener('keydown', go); if (!on) start(); };
+      addEventListener('pointerdown', go); addEventListener('keydown', go);
+      btn.textContent = '♪ Music (tap anywhere)';
+    }
+  }
+})();
