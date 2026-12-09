@@ -690,3 +690,12 @@ main > .eyebrow + h1 + section.card img {
 @media (max-width:520px){.kids-layout .kid-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .kids-layout .kid-grid .card{padding:.8rem}
 .kids-layout .kid-grid .card h3{font-size:1.05rem}
+
+/* Journals */
+.journal{max-width:68ch}
+.journal-entry{position:relative;margin:0 0 1.1rem;padding:.9rem 1.1rem 1rem;background:#fffdf4;border:1px solid var(--border);border-left:.4rem solid #f5a06b;border-radius:.6rem}
+.journal-entry:nth-child(3n+2){border-left-color:#9cc3e6}
+.journal-entry:nth-child(3n){border-left-color:#b9dfb9}
+.journal-entry time{display:inline-block;margin:0 0 .35rem;padding:.1rem .6rem;border-radius:999px;background:#f7cf59;font-weight:800;font-size:.8rem}
+.journal-entry p{margin:.3rem 0 0;line-height:1.6}
+.journal-entry .jprompt{font-style:italic;opacity:.72;font-size:.92rem}
