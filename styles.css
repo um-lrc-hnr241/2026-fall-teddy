@@ -699,3 +699,9 @@ main > .eyebrow + h1 + section.card img {
 .journal-entry time{display:inline-block;margin:0 0 .35rem;padding:.1rem .6rem;border-radius:999px;background:#f7cf59;font-weight:800;font-size:.8rem}
 .journal-entry p{margin:.3rem 0 0;line-height:1.6}
 .journal-entry .jprompt{font-style:italic;opacity:.72;font-size:.92rem}
+
+/* Book scans in Build 7 */
+.passage-scans{display:flex;flex-direction:column;gap:1rem;margin:0 0 1.2rem}
+.passage-scans figure{margin:0}
+.passage-scans img{display:block;max-width:100%;height:auto;border:1px solid var(--border);border-radius:.5rem;background:#fff}
+.passage-scans figcaption{margin-top:.3rem;font-size:.85rem;opacity:.75}
