@@ -706,3 +706,8 @@ main > .eyebrow + h1 + section.card img {
 .passage-scans a{display:block}
 .passage-scans img{display:block;max-width:100%;height:auto;border:1px solid var(--border);border-radius:.5rem;background:#fff}
 .passage-scans figcaption{margin-top:.3rem;font-size:.85rem;opacity:.75}
+
+.essay-art{margin:1.4rem 0 0}
+.essay-art figure{margin:0}
+.essay-art img{display:block;max-width:100%;height:auto;border:1px solid var(--border);border-radius:.5rem}
+.essay-art figcaption{margin-top:.3rem;font-size:.85rem;opacity:.75}

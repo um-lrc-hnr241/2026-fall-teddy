@@ -419,7 +419,7 @@
   var parent = hero.parentNode;
   var stats = h('section', 'stats');
   stats.setAttribute('aria-label', 'Our site in numbers');
-  var nums = [[32, 'essays'], [7, 'builds so far'], [6, 'kids'], [4, 'games']];
+  var nums = [[35, 'essays'], [8, 'builds so far'], [6, 'kids'], [4, 'games']];
   var counters = nums.map(function (n) {
     var box = h('div', 'stat');
     var big = h('b', null, '0');
